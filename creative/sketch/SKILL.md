@@ -13,7 +13,7 @@ metadata:
 
 # Sketch
 
-Use this skill when the user wants to **see a design direction before committing** to one — exploring a UI/UX idea as disposable HTML mockups. The point is to generate 2-3 interactive variants so the user can compare visual directions side-by-side, not to produce shippable code.
+Use this skill when the user wants to **see a design direction before committing** to one — exploring a UI/UX idea as disposable HTML mockups. The point is to generate interactive mockups for review, not to produce shippable code. Produce the number requested; use 2–3 variants when comparison is requested without a count.
 
 Load this when the user says things like "sketch this screen", "show me what X could look like", "compare layout A vs B", "give me 2-3 takes on this UI", "let me see some variants", "mockup this before I build".
 
@@ -38,17 +38,17 @@ intake  →  variants  →  head-to-head  →  pick winner (or iterate)
 
 ### 1. Intake (skip if the user already gave you enough)
 
-Before generating variants, get three things — one question at a time, not all at once:
+Before generating variants, identify three things from the request and the existing product where available. Ask only when a missing answer genuinely blocks the work:
 
 1. **Feel.** "What should this feel like? Adjectives, emotions, a vibe." — *"calm, editorial, like Linear"* tells you more than *"minimal"*.
 2. **References.** "What apps, sites, or products capture the feel you're imagining?" — actual references beat abstract descriptions.
 3. **Core action.** "What's the single most important thing a user does on this screen?" — the variants should all serve this well; if they don't, they're just decoration.
 
-Reflect each answer briefly before the next question. If the user already gave you all three upfront, skip straight to variants.
+For an existing app, inspect its source, actual workflows and project rules first; preserve existing behavior as context rather than treating it as an approved requirement. Respect project stage gates and keep a design proposal separate from production implementation.
 
-### 2. Variants (2-3, never 1, rarely 4+)
+### 2. Variants
 
-Produce **2-3 variants** in one go. Each variant is a complete, standalone HTML file. Don't describe variants — build them. The point is comparison.
+Produce the requested number of variants; default to **2–3** for an open-ended comparison. Each variant is a complete, standalone HTML file. Don't just describe variants — build them.
 
 Each variant should take a **different design stance**, not different pixel values. Three good variant axes:
 
@@ -84,17 +84,13 @@ Each variant is a **single self-contained HTML file**:
 - Tailwind via CDN (`<script src="https://cdn.tailwindcss.com"></script>`) is fine
 - Realistic fake content — actual sentences, actual names, not "Lorem ipsum"
 - **Interactive**: links clickable, hovers real, at least one state transition (open/close, filter, toggle). A frozen static image is a worse spike than a sloppy animated one.
+- Label invented content, simulated actions and any missing API or persistence clearly; do not imply a prototype exercises real application data.
 
 Open it in a browser. If it looks broken, fix it before showing the user.
 
 **Verify variants visually — use Hermes' browser tools.** Don't just write HTML and hope it renders; load each variant and look at it:
 
-```
-browser_navigate(url="file:///absolute/path/to/sketches/001-calm-editorial/index.html")
-browser_vision(question="Does this layout look clean and readable? Any visible bugs (overlapping text, unstyled elements, broken images)?")
-```
-
-`browser_vision` returns an AI description of what's actually on the page plus a screenshot path — catches layout bugs that pure source inspection misses (e.g. a font import that silently failed, a flex container that collapsed). Fix and re-navigate until each variant looks right.
+Use the available browser tool to open each local HTML file, capture a screenshot and inspect it visually. Test a wide and narrow viewport, check document scroll width against viewport width, and exercise the mockup's primary interaction. Fix visual breakage and recheck. Verify keyboard focus order matches visual order after responsive CSS reordering: `order` or `display: contents` changes presentation but not DOM tab order.
 
 **Default CSS reset + system font stack** for fast starts:
 
@@ -198,22 +194,12 @@ Propose 2-4 named candidates. Let the user pick.
 
 ## Output
 
-- Create `sketches/` (or `.planning/sketches/` if the user is using GSD conventions) in the repo root
+- Store mockups in the project-prescribed artifact location; otherwise use `sketches/` (or `.planning/sketches/` for GSD conventions) in the repo root
 - One subdir per variant: `NNN-stance-name/index.html` + `README.md`
 - Tell the user how to open them: `open sketches/001-calm-editorial/index.html` on macOS, `xdg-open` on Linux, `start` on Windows
 - Keep variants disposable — a sketch that you felt the need to preserve should be promoted into real project code, not curated as an asset
 
-**Typical tool sequence for one variant:**
-
-```
-terminal("mkdir -p sketches/001-calm-editorial")
-write_file("sketches/001-calm-editorial/index.html", "<!doctype html>...")
-write_file("sketches/001-calm-editorial/README.md", "## Variant: Calm editorial\n...")
-browser_navigate(url="file://$(pwd)/sketches/001-calm-editorial/index.html")
-browser_vision(question="How does this look? Any obvious layout issues?")
-```
-
-Repeat for each variant, then present the comparison table.
+Write the standalone HTML and README, then open it in the available browser and inspect screenshots at desktop and mobile widths. Report what was exercised, limitations, and how to open the artifact; attach a screenshot or file when the delivery channel supports it. Compare variants only when more than one was requested or produced.
 
 ## Attribution
 

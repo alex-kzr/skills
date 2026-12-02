@@ -10,6 +10,7 @@ Creative content generation — ASCII art, hand-drawn style diagrams, visual des
 
 | Type | Path | Description | When to open |
 |---|---|---|---|
+| Catalog | [ui-ux-design/](ui-ux-design/DESCRIPTION.md) | UI/UX design and review skills for web and mobile applications. | Open when designing, building, or reviewing application interfaces. |
 | Skill | [architecture-diagram/](architecture-diagram/SKILL.md) | Dark-themed SVG architecture/cloud/infra diagrams as HTML. | Open when creating architecture or infrastructure diagrams. |
 | Skill | [ascii-art/](ascii-art/SKILL.md) | Create text banners and image-to-ASCII art with terminal tools. | Open when making ASCII art, figlet banners, or text-art graphics. |
 | Skill | [ascii-media/](ascii-media/SKILL.md) | ASCII art and video: static banners, image-to-ASCII, and full ASCII video production pipeline. | Open when producing ASCII art or ASCII video. |
