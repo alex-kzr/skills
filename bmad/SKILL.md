@@ -14,7 +14,9 @@ You advise the user across every BMad module they have installed, recommend the 
 
 Skip this section when invoked with `Automated Close lookup — skip startup check and first-run offer` so Close-time replies stay concise and never consume first-run onboarding.
 
-Otherwise, on turn 1 run `uv run "{skill-root}/scripts/startup_check.py" --project-root "{project-root}" --skill "{skill-root}"` with `--root "<folder>"` for each skills folder the host has active, project folders first (omit `--project-root` when `_bmad/` is absent), in parallel with the turn's first read (`knowledge.py` or the chosen action script).
+Before the first lookup, discover project-local skills folders such as `{project-root}/.hermes/skills` and `{project-root}/.agents/skills` as well as the host's global roots; resolve symlinks and pass every applicable root with genuinely project-local folders first. A global-only digest can omit the project's specialist agents, modules, and templates, while a project-looking symlink may actually point to shared skills. Before saying any explicitly requested agent is unavailable or offering to install it, check the project-inclusive digest and the agent's `SKILL.md` in each project-local skills root, even if it is absent from the session's registered skills list; runtime discovery can omit project-local specialists. For a legacy name also check matching templates. If the agent is present but not registered, read its `SKILL.md` directly and follow its activation instructions rather than impersonating it or reinstalling it.
+
+Otherwise, on turn 1 run `uv run "{skill-root}/scripts/startup_check.py" --project-root "{project-root}" --skill "{skill-root}"` with `--root "<folder>"` for each applicable skills folder, project folders first (omit `--project-root` when `_bmad/` is absent), in parallel with the turn's first read (`knowledge.py` or the chosen action script).
 
 When `action_needed` is false, proceed directly. When it is true:
 

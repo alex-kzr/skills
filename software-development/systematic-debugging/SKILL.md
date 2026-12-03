@@ -150,6 +150,8 @@ Run once to gather evidence showing WHERE it breaks.
 THEN analyze evidence to identify the failing component.
 THEN investigate that specific component.
 
+For networked SDK failures, compare the same operation and input on a known-working direct path and the suspect relay, then vary one property at a time; if a relay uses a different port, also test the service's original port when safe, because SDK operations may depend on the advertised endpoint. Keep credentials and payloads out of diagnostic logs. Treat a successful workaround as evidence about the path, not proof of the internal root cause.
+
 ### 5. Trace Data Flow
 
 **WHEN error is deep in the call stack:**

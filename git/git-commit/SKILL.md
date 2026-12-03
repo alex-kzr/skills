@@ -82,6 +82,8 @@ git add -p
 
 **Never commit secrets** (.env, credentials.json, private keys).
 
+For mixed worktrees, isolate the requested hunks and test the staged snapshot rather than the entire working tree; avoid committing unrelated WIP just because it shares a file. Before using an alternate index, record the normal index and HEAD; a commit through the alternate index advances HEAD but leaves the normal index unchanged, making committed changes appear as staged reversions. Afterward, inspect `git diff --cached` and reconcile only paths whose normal index was confirmed clean before the commit; preserve any pre-existing or concurrently staged changes. Verify the commit tree and final status in each nested repository.
+
 ### 3. Generate Commit Message
 
 Analyze the diff to determine:
