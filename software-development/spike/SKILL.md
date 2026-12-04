@@ -51,7 +51,7 @@ Break the user's idea into **2-5 independent feasibility questions**. Each quest
 **Good spike questions:** specific feasibility with observable output.
 **Bad spike questions:** too broad, no observable output, or just "read the docs about X".
 
-**Order by risk.** The spike most likely to kill the idea runs first. No point prototyping the easy parts if the hard part doesn't work.
+**Order by risk**, unless the user explicitly prioritizes a particular ready spike; honor that choice even when a board returns another item first. Do not treat priority as a new dependency between otherwise independent work.
 
 **Skip decomposition** only if the user already knows exactly what they want to spike and says so. Then take their idea as a single spike.
 
@@ -106,6 +106,10 @@ spikes/
 4. A unit test that exercises the question with recognizable assertions
 
 **Depth over speed.** Never declare "it works" after one happy-path run. Test edge cases. Follow surprising findings. The verdict is only trustworthy when the investigation was honest.
+
+For multi-device or multi-environment spikes, record each required target and each stage of the requested end-to-end path separately; distinguish new observations from prior evidence and direct connectivity from workarounds. A success on one device or a manually bridged path does not validate the rest or establish production security and stability. Record untested stages, prerequisites, limits and evidence provenance explicitly; use read-only probes where possible and keep credentials and private data out of artifacts. For media paths, distinguish TCP reachability, protocol authentication, browser video, audio decoding, audible sound, pause, seek, playback to the end, and exact interval/record completeness: success at one layer does not prove another. Run the complete real-device path again after changes affecting it, and report synthetic tests and skipped checks separately. When the host reaches a LAN device but Docker does not, inspect Docker's actual routing before concluding the device or protocol is at fault; use `references/docker-lan-routing.md`.
+
+When the owner explicitly authorizes implementation for a subset before a blocked spike is complete, record that decision and its scope in the initiative, retain the original acceptance criteria and unresolved spike status, and continue independent implementation work; an unavailable end-to-end environment blocks its validation, not automatically every implementable component. Do not report the subset or provisional workaround as acceptance of the full system.
 
 **Avoid** unless the spike specifically requires it: complex package management, build tools/bundlers, Docker, env files, config systems. Hardcode everything — it's a spike.
 
@@ -184,7 +188,8 @@ Propose 2-4 candidates as Given/When/Then. Let the user pick.
 
 ## Output
 
-- Create `spikes/` (or `.planning/spikes/` if the user is using GSD conventions) in the repo root
+- When an existing initiative or ticket specifies an artifact location or status workflow, use it instead of creating a separate default `spikes/` tree. If blocked, save partial findings, update the ticket through that workflow with the actual blocker, and verify the resulting state; do not mark done without required owner acceptance. Respect an explicit approval gate before implementing downstream stories.
+- Otherwise create `spikes/` (or `.planning/spikes/` if the user is using GSD conventions) in the repo root
 - One dir per spike: `NNN-descriptive-name/`
 - `README.md` per spike captures question, approach, results, verdict
 - Keep the code throwaway — a spike that takes 2 days to "clean up for production" was a bad spike
