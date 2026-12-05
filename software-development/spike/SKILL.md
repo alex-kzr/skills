@@ -10,7 +10,7 @@ metadata:
 
 # Spike
 
-Use this skill when the user wants to **feel out an idea** before committing to a real build — validating feasibility, comparing approaches, or surfacing unknowns that no amount of research will answer. Spikes are disposable by design. Throw them away once they've paid their debt.
+Use this skill when the user wants to **feel out an idea** before committing to a real build — validating feasibility, comparing approaches, or surfacing unknowns that no amount of research will answer. Spike code is disposable by default, but keep an interactive test available when the user explicitly asks not to stop it; distinguish a running test fixture from the application and preserve the requested lifetime.
 
 Load this when the user says things like "let me try this", "I want to see if X works", "spike this out", "before I commit to Y", "quick prototype of Z", "is this even possible?", or "compare A vs B".
 
@@ -61,7 +61,7 @@ Present the spike table. Ask: "Build all in this order, or adjust?" Let the user
 
 ### 3. Research (per spike, before building)
 
-Spikes are not research-free — you research enough to pick the right approach, then you build. Per spike:
+Spikes are not research-free — you research enough to pick the right approach, then you build. Before asking the owner for a dependency's origin or prior experiment details, inspect the project's research notes, manifests, local artifacts and relevant session history; distinguish a recorded source and matching local hash from independently verified authenticity or licensing. Per spike:
 
 1. **Brief it.** 2-3 sentences: what this spike is, why it matters, key risk.
 2. **Surface competing approaches** if there's real choice:
@@ -98,7 +98,7 @@ spikes/
     └── parse.py
 ```
 
-**Bias toward something the user can interact with.** Spikes fail when the only output is a log line that says "it works." The user wants to *feel* the spike working. Default choices, in order of preference:
+**Bias toward something the user can interact with.** Spikes fail when the only output is a log line that says "it works." The user wants to *feel* the spike working. For a page the user must check, do not impose a countdown or automatic shutdown without agreeing on it first: the user may not be available in time. State what is exposed and keep it available until the user finishes or authorizes shutdown; keep public access and sensitive data out of temporary fixtures. Default choices, in order of preference:
 
 1. A runnable CLI that takes input and prints observable output
 2. A minimal HTML page that demonstrates the behavior
@@ -107,11 +107,13 @@ spikes/
 
 **Depth over speed.** Never declare "it works" after one happy-path run. Test edge cases. Follow surprising findings. The verdict is only trustworthy when the investigation was honest.
 
-For multi-device or multi-environment spikes, record each required target and each stage of the requested end-to-end path separately; distinguish new observations from prior evidence and direct connectivity from workarounds. A success on one device or a manually bridged path does not validate the rest or establish production security and stability. Record untested stages, prerequisites, limits and evidence provenance explicitly; use read-only probes where possible and keep credentials and private data out of artifacts. For media paths, distinguish TCP reachability, protocol authentication, browser video, audio decoding, audible sound, pause, seek, playback to the end, and exact interval/record completeness: success at one layer does not prove another. Run the complete real-device path again after changes affecting it, and report synthetic tests and skipped checks separately. When the host reaches a LAN device but Docker does not, inspect Docker's actual routing before concluding the device or protocol is at fault; use `references/docker-lan-routing.md`.
+For multi-device or multi-environment spikes, record each required target and each stage of the requested end-to-end path separately; distinguish new observations from prior evidence and direct connectivity from workarounds. A success on one device or a manually bridged path does not validate the rest or establish production security and stability. Record untested stages, prerequisites, limits and evidence provenance explicitly; use read-only probes where possible and keep credentials and private data out of artifacts. For media paths, distinguish TCP reachability, protocol authentication, browser video, audio decoding, audible sound, pause, seek, playback to the end, and exact interval/record completeness: success at one layer does not prove another. Run the complete real-device path again after changes affecting it, and report synthetic tests and skipped checks separately. When the host reaches a LAN device but Docker does not, inspect Docker's actual routing before concluding the device or protocol is at fault; when a published container must identify LAN clients, measure the source address at the container before relying on IP allowlists. Use [Docker LAN routing and client identity](references/docker-lan-routing.md).
 
 When the owner explicitly authorizes implementation for a subset before a blocked spike is complete, record that decision and its scope in the initiative, retain the original acceptance criteria and unresolved spike status, and continue independent implementation work; an unavailable end-to-end environment blocks its validation, not automatically every implementable component. Do not report the subset or provisional workaround as acceptance of the full system.
 
-**Avoid** unless the spike specifically requires it: complex package management, build tools/bundlers, Docker, env files, config systems. Hardcode everything — it's a spike.
+When the owner asks to group containers, inspect the exact named container and its Compose labels first; group only the requested application's services under an explicit Compose project name. Do not recreate an existing unrelated container or claim it belongs to the application based on its appearance in Docker Desktop.
+
+**Avoid** unless the spike specifically requires it: complex package management, build tools/bundlers, Docker, env files, config systems. Hardcode only non-sensitive disposable values; never hardcode credentials, keys, or private data.
 
 **Building one spike** — a typical tool sequence:
 
@@ -192,7 +194,7 @@ Propose 2-4 candidates as Given/When/Then. Let the user pick.
 - Otherwise create `spikes/` (or `.planning/spikes/` if the user is using GSD conventions) in the repo root
 - One dir per spike: `NNN-descriptive-name/`
 - `README.md` per spike captures question, approach, results, verdict
-- Keep the code throwaway — a spike that takes 2 days to "clean up for production" was a bad spike
+- Keep spike code separate from production; preserve an interactive fixture for the lifetime explicitly requested by the user.
 
 ## Attribution
 

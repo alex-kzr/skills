@@ -85,12 +85,14 @@ Each variant is a **single self-contained HTML file**:
 - Realistic fake content — actual sentences, actual names, not "Lorem ipsum"
 - **Interactive**: links clickable, hovers real, at least one state transition (open/close, filter, toggle). A frozen static image is a worse spike than a sloppy animated one.
 - Label invented content, simulated actions and any missing API or persistence clearly; do not imply a prototype exercises real application data.
+- For stateful controls, show instructions appropriate to the visible state and place relevant settings close to the control; an instruction for a later state can mislead before the action begins. For thumb-operated mobile controls, compare placement for both hands and treat reach as unverified until tested on a device.
+- For a navigable map, draw only intended dependency edges and make the visible nodes themselves actionable when the proposed UX says they are; a separate demo button does not validate tapping a node. If node interaction is not implemented, label that limitation before seeking feedback.
 
 Open it in a browser. If it looks broken, fix it before showing the user.
 
 **Verify variants visually — use Hermes' browser tools.** Don't just write HTML and hope it renders; load each variant and look at it:
 
-Use the available browser tool to open each local HTML file, capture a screenshot and inspect it visually. Test a wide and narrow viewport, check document scroll width against viewport width, and exercise the mockup's primary interaction. Fix visual breakage and recheck. Verify keyboard focus order matches visual order after responsive CSS reordering: `order` or `display: contents` changes presentation but not DOM tab order.
+Use the available browser tool to open each local HTML file, capture and visually inspect screenshots at both wide and narrow viewport sizes, check document scroll width against viewport width, and exercise the mockup's primary interaction. Recheck the affected viewport after each user-requested layout change; a correct scroll width alone cannot detect overlapping controls or misplaced labels. Verify keyboard focus order matches visual order after responsive CSS reordering: `order` or `display: contents` changes presentation but not DOM tab order.
 
 **Default CSS reset + system font stack** for fast starts:
 

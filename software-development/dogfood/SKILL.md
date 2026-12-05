@@ -48,6 +48,8 @@ Follow this 5-phase systematic workflow:
 
 ### Phase 2: Explore
 
+When the user must check a test page, keep it available without a countdown or automatic shutdown until they finish or authorize cleanup; ask before imposing a time limit because they may not be available immediately. State whether the page is a fixture or the real application, avoid exposing private data, and record how to stop the exact owned resources.
+
 For each page or feature in your plan:
 
 1. **Navigate** to the page:

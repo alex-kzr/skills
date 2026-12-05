@@ -152,6 +152,8 @@ THEN investigate that specific component.
 
 For networked SDK failures, compare the same operation and input on a known-working direct path and the suspect relay, then vary one property at a time; if a relay uses a different port, also test the service's original port when safe, because SDK operations may depend on the advertised endpoint. Keep credentials and payloads out of diagnostic logs. Treat a successful workaround as evidence about the path, not proof of the internal root cause.
 
+For media preparation stalls, measure download, conversion, and first-frame stages separately and inspect cgroup memory events and peak usage before changing a timeout; a media process can be OOM-killed while the browser merely waits. Bound decoder threads before the input as well as encoder threads, then rerun the real media path and compare resource measurements. Do not treat a successful remux or decode as proof of recording completeness: exercise damaged inputs and verify browser playback, audio and seeking independently.
+
 ### 5. Trace Data Flow
 
 **WHEN error is deep in the call stack:**
