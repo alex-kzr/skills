@@ -111,6 +111,11 @@ load_dotenv()  # Loads from .env file (add .env to .gitignore!)
 API_KEY = os.environ["API_KEY"]
 ```
 
+### Exporting a private PKI's public CA
+
+- Bind a CA export to its intended role: verify that the intended service leaf chains to it and has the expected SAN and usage, then compare the CA's SHA-256 DER fingerprint with an independently saved original **before** confirmation. A self-signed CA or a fingerprint copied from the candidate itself does not identify the intended issuer.
+- Export only the validated public certificate bytes, not the key or containing directory; reject extra PEM content and substitution during confirmation. Test wrong-role CAs, a replaced whole PKI, missing/wrong pins and path substitution. Explain residual path-race risk unless access uses protected handles, and verify the certificate actually served separately before installing trust.
+
 ### Secure Random Number Generation
 
 ```python
