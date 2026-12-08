@@ -53,6 +53,8 @@ Implement fresh from tests. Period.
 
 ### RED — Write Failing Test
 
+Before running tests that may inspect environments, subprocess arguments or mocks, start the test process with an explicit allowlist of required system variables and synthetic credentials; failure diagnostics can print full mock arguments or environment dictionaries. Assert on permitted keys or redacted summaries rather than comparing or rendering a real environment. Pass real credentials only to a narrowly scoped integration test that actually requires them, without placing them in command arguments or logs.
+
 Write one minimal test showing what should happen.
 
 **Good test:**

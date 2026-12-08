@@ -75,6 +75,7 @@ You MUST complete each phase before proceeding to the next.
 
 ### 2. Build a Tight Feedback Loop
 
+- Re-check the current state before reproducing a reported failure, especially if the user later says it is working; a stale screenshot is not proof the failure persists. Record both observations and do not claim a fix without a verified cause and change.
 - Can you trigger the user's exact symptom with one command?
 - Does the command fail for this bug and only pass once the bug is fixed?
 - Is it fast enough to run repeatedly?
@@ -141,16 +142,19 @@ git log -p --follow src/problematic_file.py | head -100
 **BEFORE proposing fixes, add diagnostic instrumentation:**
 
 For EACH component boundary:
-- Log what data enters the component
-- Log what data exits the component
-- Verify environment/config propagation
-- Check state at each layer
+- Record only the necessary sanitized metadata about inputs and outputs; never log credentials, tokens, session material or private payloads.
+- Verify environment/config propagation without rendering complete environment dictionaries or mock-call arguments; run synthetic probes with an explicit system-variable allowlist.
+- Check state at each layer.
+
+If a test or diagnostic may have exposed secrets, identify the exact failing output and affected artifacts first. Inspect or compare values programmatically without printing them, report only confirmed credential names and exposure boundaries, and distinguish possible exposure from proven access. Do not infer that other failures were safe from inspecting a single failure.
 
 Run once to gather evidence showing WHERE it breaks.
 THEN analyze evidence to identify the failing component.
 THEN investigate that specific component.
 
 For networked SDK failures, compare the same operation and input on a known-working direct path and the suspect relay, then vary one property at a time; if a relay uses a different port, also test the service's original port when safe, because SDK operations may depend on the advertised endpoint. Keep credentials and payloads out of diagnostic logs. Treat a successful workaround as evidence about the path, not proof of the internal root cause.
+
+For isolated browser tests with an ephemeral private CA, when explicitly authorized, first verify the CA chain, hostname and exact temporary leaf with an independent TLS client. Pin only that leaf's SPKI in a disposable Chrome instance, verify an incorrect pin fails, and state that Chrome used a certificate-error exception rather than normal CA validation; never weaken global trust or use a blanket bypass. Check decoded frame counters and canvas pixels, not only playback time.
 
 For media preparation stalls, measure download, conversion, and first-frame stages separately and inspect cgroup memory events and peak usage before changing a timeout; a media process can be OOM-killed while the browser merely waits. Bound decoder threads before the input as well as encoder threads, then rerun the real media path and compare resource measurements. Do not treat a successful remux or decode as proof of recording completeness: exercise damaged inputs and verify browser playback, audio and seeking independently.
 

@@ -86,6 +86,7 @@ Each variant is a **single self-contained HTML file**:
 - **Interactive**: links clickable, hovers real, at least one state transition (open/close, filter, toggle). A frozen static image is a worse spike than a sloppy animated one.
 - Label invented content, simulated actions and any missing API or persistence clearly; do not imply a prototype exercises real application data.
 - For stateful controls, show instructions appropriate to the visible state and place relevant settings close to the control; an instruction for a later state can mislead before the action begins. For thumb-operated mobile controls, compare placement for both hands and treat reach as unverified until tested on a device.
+- Sketch first-use empty states separately from returning-user empty states; explain what will appear and how to begin rather than sending a new user to a second empty destination. Keep that adjustment local to the reviewed screen until the user accepts a broader change.
 - For a navigable map, draw only intended dependency edges and make the visible nodes themselves actionable when the proposed UX says they are; a separate demo button does not validate tapping a node. If node interaction is not implemented, label that limitation before seeking feedback.
 
 Open it in a browser. If it looks broken, fix it before showing the user.
@@ -199,7 +200,7 @@ Propose 2-4 named candidates. Let the user pick.
 - Store mockups in the project-prescribed artifact location; otherwise use `sketches/` (or `.planning/sketches/` for GSD conventions) in the repo root
 - One subdir per variant: `NNN-stance-name/index.html` + `README.md`
 - Tell the user how to open them: `open sketches/001-calm-editorial/index.html` on macOS, `xdg-open` on Linux, `start` on Windows
-- Keep variants disposable — a sketch that you felt the need to preserve should be promoted into real project code, not curated as an asset
+- Keep exploratory variants disposable. When a design is accepted for a documentation-stage workflow, promote the agreed mockup into that workflow's durable design artifacts; never treat acceptance of a sketch as authorization to implement application code.
 
 Write the standalone HTML and README, then open it in the available browser and inspect screenshots at desktop and mobile widths. Report what was exercised, limitations, and how to open the artifact; attach a screenshot or file when the delivery channel supports it. Compare variants only when more than one was requested or produced.
 

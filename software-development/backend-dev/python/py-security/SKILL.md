@@ -111,6 +111,20 @@ load_dotenv()  # Loads from .env file (add .env to .gitignore!)
 API_KEY = os.environ["API_KEY"]
 ```
 
+### Investigating accidental secret output
+
+- Inspect the complete relevant test outputs and session artifacts, not just a truncated preview or one guessed failing test; the actual leak may have occurred in a different failure.
+- Compare known secret variable names and, when available, current values against stored output programmatically without printing matching values or secret-bearing lines. Report confirmed names separately from possible exposures, identify retained logs and uncertainty, and avoid treating a negative match against a different process environment as proof of safety. Notify the owner promptly and obtain approval before disruptive credential rotation.
+
+### Protecting local credentials and password hashes
+
+- Inspect the ACL of both the parent directory and the sensitive file, including inherited entries; resolve unexpected Windows SIDs to account names before deciding whether access is authorized. For example, `icacls <directory>` and `icacls <file>` show ACL entries; translate a SID with `SecurityIdentifier.Translate(NTAccount)` in PowerShell. Do not print the credential or hash while diagnosing permissions.
+- Remove an unintended grant only within authorized scope, then inspect both ACLs again and rerun the project's security checks; a one-time ACL-shape pass does not prove effective access, disk encryption, or that later processes will not alter permissions. Treat possible hash exposure as a risk, not proof of access; tell the owner what was exposed and whether actual access is known.
+
+### Validating service PKI at launch
+
+- Test certificate roles, SANs, exact trust bundles and certificate/key generation consistency with synthetic keys, including wrong-role CA, extra CA, and mixed-generation negative cases. Enforce the same validation on the actual startup path: a provisioning-time check alone cannot prevent Compose or a proxy from starting with substituted paths. Verify container UID/mount access using synthetic secrets before touching real ones; do not conflate fixture success with trusted browser deployment or permission to use third-party SDKs.
+
 ### Exporting a private PKI's public CA
 
 - Bind a CA export to its intended role: verify that the intended service leaf chains to it and has the expected SAN and usage, then compare the CA's SHA-256 DER fingerprint with an independently saved original **before** confirmation. A self-signed CA or a fingerprint copied from the candidate itself does not identify the intended issuer.
