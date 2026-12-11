@@ -145,8 +145,9 @@ For EACH component boundary:
 - Record only the necessary sanitized metadata about inputs and outputs; never log credentials, tokens, session material or private payloads.
 - Verify environment/config propagation without rendering complete environment dictionaries or mock-call arguments; run synthetic probes with an explicit system-variable allowlist.
 - Check state at each layer.
+- Before instructing an owner to use a launcher window, inspect the running process and its actual control path; background-launched services may have no user-visible console. Prefer performing an authorized restart through the verified launcher and cleanup path, and distinguish changed source from the image actually running. For an interactive background launcher, keep stdin open with a suitable PTY and verify it remains running after its stop prompt; EOF can trigger immediate normal cleanup even when startup briefly reported success.
 
-If a test or diagnostic may have exposed secrets, identify the exact failing output and affected artifacts first. Inspect or compare values programmatically without printing them, report only confirmed credential names and exposure boundaries, and distinguish possible exposure from proven access. Do not infer that other failures were safe from inspecting a single failure.
+If a test or diagnostic may have exposed secrets, enumerate all relevant failures and tool-output records before narrowing the incident: the first plausible failure may not be the one that printed the environment. Compare sensitive values programmatically without printing them, identify the exact output and affected artifacts, report confirmed credential names and exposure boundaries, and distinguish possible exposure from proven access. Do not infer that other failures were safe from inspecting a single failure. Never render a complete subprocess environment or mock-call arguments in an error; use an explicit system-variable allowlist for synthetic tests.
 
 Run once to gather evidence showing WHERE it breaks.
 THEN analyze evidence to identify the failing component.
@@ -156,7 +157,13 @@ For networked SDK failures, compare the same operation and input on a known-work
 
 For isolated browser tests with an ephemeral private CA, when explicitly authorized, first verify the CA chain, hostname and exact temporary leaf with an independent TLS client. Pin only that leaf's SPKI in a disposable Chrome instance, verify an incorrect pin fails, and state that Chrome used a certificate-error exception rather than normal CA validation; never weaken global trust or use a blanket bypass. Check decoded frame counters and canvas pixels, not only playback time.
 
-For media preparation stalls, measure download, conversion, and first-frame stages separately and inspect cgroup memory events and peak usage before changing a timeout; a media process can be OOM-killed while the browser merely waits. Bound decoder threads before the input as well as encoder threads, then rerun the real media path and compare resource measurements. Do not treat a successful remux or decode as proof of recording completeness: exercise damaged inputs and verify browser playback, audio and seeking independently.
+For container supervisors that signal UID-dropped children, reproduce cancellation with the real capability set: root without CAP_KILL cannot signal a different UID, and pidfds do not bypass this permission check. If retaining CAP_KILL, verify the SDK child loses effective and permitted capabilities, the PID namespace limits visibility, and separately launched healthchecks also drop privileges; container capabilities apply to healthchecks independently of supervisor capset. Separate a cleanup-time crash from the event that initiated cleanup: fixing the former and successfully repeating the request does not establish why the original request was cancelled. Exercise cancellation followed by a fresh request before claiming recovery.
+
+For media preparation stalls, measure download, conversion, output probing, and browser playback stages separately and inspect cgroup memory events and peak usage before changing a timeout; a media process can be OOM-killed while the browser merely waits. Record input/output codecs and sizes, repeat the baseline on the same recording, and state the exact browser milestone measured: a check after multiple decoded frames or a playback-time threshold is not necessarily time to first frame. Bound decoder threads before the input as well as encoder threads, then rerun the real media path and compare resource measurements. Do not treat a successful remux or decode as proof of recording completeness: exercise damaged inputs and verify browser playback, audio and seeking independently.
+
+For encoder tuning, test an isolated build against the same recordings before changing production: compare full-resolution decoded-frame quality, frame counts and timestamps, audio, seek, corrupt-input handling, output size and cgroup `memory.peak`/OOM events. Different encoded bitstreams alone do not establish degraded quality, and matching playback alone does not prove source frame completeness; variable-timestamp sources may already be resampled by the baseline. Exercise a longer or more complex input against the actual tmpfs and memory limits, and report whether ENOSPC cleanup was checked only at unit level or end-to-end. For tmpfs, account for input, intermediate and output copies within the container's memory budget; measure `memory.peak`, OOM and swap, and test full-storage failure followed by cleanup and a successful new request. Do not infer a guaranteed recording duration from one fixture or describe RAM-backed tmpfs as disk-backed storage.
+
+For asynchronous authentication races, test the browser's actual cookie state across tabs as well as UI state: a delayed logout response that clears a cookie can invalidate a newer login even if React ignores the stale response. Verify the old token is revoked server-side, the new session survives delayed responses, and a timed-out logout is reported as unconfirmed rather than successful; scope any fix to the observed protocol and preserve origin/CSRF checks.
 
 ### 5. Trace Data Flow
 
@@ -244,7 +251,7 @@ search_files("similar_pattern", path="src/", file_glob="*.py")
 - State the prediction each hypothesis makes: "If X is the cause, then changing or observing Y should make Z happen."
 - Discard or sharpen any hypothesis that does not make a testable prediction.
 
-If the user is present, show the ranked list before testing. They may have domain knowledge that instantly re-ranks it. If the user is AFK, proceed with your ranking.
+Rank hypotheses internally and test them without waiting for the user when no decision is required. Ask for domain knowledge only if it materially changes the next safe action; keep progress updates concise.
 
 ### 2. Test Minimally
 

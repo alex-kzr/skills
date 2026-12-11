@@ -46,7 +46,7 @@ Comprehensive guide to implementing robust testing strategies in Python using py
 - Tests should be independent
 - No shared state between tests
 - Each test should clean up after itself
-- Run tests that inspect or pass environment variables, especially negative tests and subprocess mocks, with an explicit allowlist of required system variables and synthetic secrets only. Assertion diffs and mock call representations can otherwise print the entire inherited environment on failure. Avoid asserting against or logging whole environment dictionaries; check individual keys or sanitized metadata instead.
+- Run tests that inspect or pass environment variables, especially negative tests and subprocess mocks, with an explicit allowlist of required system variables and synthetic secrets only. Use `patch.dict(os.environ, synthetic_env, clear=True)` when testing environment-dependent code, and pass an explicit sanitized `env` to test subprocesses. Assertion diffs and mock call representations can otherwise print the entire inherited environment on failure; assert individual keys or sanitized metadata instead of whole dictionaries.
 
 ## Quick Start
 

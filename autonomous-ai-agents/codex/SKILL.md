@@ -22,14 +22,14 @@ Delegate coding tasks to [Codex](https://github.com/openai/codex) via the Hermes
 - PR reviews
 - Batch issue fixing
 
-Requires the codex CLI and a git repository.
+Requires the Codex CLI. A Git repository is the default safety check; for an explicitly authorized non-Git workspace, use `codex exec --skip-git-repo-check` and independently review the changes and tests.
 
 ## Prerequisites
 
 - Codex installed: `npm install -g @openai/codex`
 - OpenAI auth configured: either `OPENAI_API_KEY` or Codex OAuth credentials
   from the Codex CLI login flow
-- **Must run inside a git repository** — Codex refuses to run outside one
+- Use a Git repository by default; for an authorized non-Git workspace, pass `--skip-git-repo-check` to `codex exec` and track changes independently.
 - Use `pty=true` in terminal calls — Codex is an interactive terminal app
 
 For Hermes itself, `model.provider: openai-codex` uses Hermes-managed Codex
@@ -78,23 +78,15 @@ process(action="kill", session_id="<id>")
 
 > **Deprecated:** `--full-auto` still works but the live CLI warns to use `--sandbox workspace-write` instead.
 
+## Windows sandbox and private files
+
+Before invoking a Windows sandbox subcommand, inspect the installed CLI's top-level help or authoritative docs: a positional word can be treated as the command to run, so an apparent help probe can initialize the sandbox and change ACLs. Sandbox setup has been observed to grant its local sandbox group inheritable read/execute access to user-profile directories. Inspect only ACL metadata and setup logs, never secrets, and reproduce permission changes in a disposable Windows account or VM without real credentials. Do not disable or bypass the sandbox as a diagnostic shortcut.
+
+When a grant reaches private files, report the potential exposure without claiming the files were read; remove only the identified unauthorized ACE if authorized, verify each affected file by SID, and investigate new and temporary copies as well. Protect a temporary directory's DACL before writing secrets, then test that a later inheritable parent grant does not reach either existing or newly created child files; separately test replacement files and direct grants. A protected file DACL can prevent inheritance of a later parent ACE, but an ACL-shape test or a successful Docker mount alone does not prove effective denial to the sandbox token. Check the trust boundary of bind mounts independently: a successful read-only mount proves the container can read, not confidentiality from Docker or privileged actors. An outside-profile directory addresses only observed inherited grants, not future direct grants; code or toolchains run as the trusted owner can still read those files, so state that boundary rather than claiming isolation from malicious code. For an explicitly authorized migration, test creation of an exclusive protected destination and all secret-bearing temporary copies on synthetic data first; lock and validate the real sources during copying, keep the original files until separately authorized to remove them, and verify the new runtime and its actual mount paths. The old copies remain a separate exposure until retired. Treat file locks and repeated hashes as consistency checks, not an atomic snapshot; stop if concurrent writers cannot be excluded. Re-check after the actual triggering workflow before claiming a durable fix; do not ship a partially integrated ACL helper that breaks startup or leaves protected creation and replacement paths untested.
+
 ## Hermes Gateway Caveat
 
-When invoking the Codex CLI from a Hermes gateway/service context (for example,
-Telegram-driven agent sessions), Codex `workspace-write` sandboxing may fail even
-when the same command works in the user's interactive shell. A typical symptom is
-bubblewrap/user-namespace errors such as `setting up uid map: Permission denied`
-or `loopback: Failed RTM_NEWADDR: Operation not permitted`.
-
-In that context, prefer:
-
-```
-codex exec --sandbox danger-full-access "<task>"
-```
-
-Use process boundaries as the safety layer instead: explicit `workdir`, clean git
-status before launch, narrow task prompts, `git diff` review, targeted tests, and
-human/agent confirmation before committing broad changes.
+When `workspace-write` fails in a gateway/service context, investigate the actual sandbox and namespace error first. Do not automatically switch to `danger-full-access` or disable the sandbox: that changes the security boundary and requires explicit user authorization after explaining the risk. Prefer a working sandboxed execution path or an independently authorized runner. If the owner knowingly authorizes an unsandboxed run, narrow the workdir and task, protect credentials, and review the resulting changes and tests.
 
 ## PR Reviews
 
@@ -143,7 +135,7 @@ terminal(command="gh pr comment 86 --body '<review>'", workdir="~/project")
 ## Rules
 
 1. **Always use `pty=true`** — Codex is an interactive terminal app and hangs without a PTY
-2. **Git repo required** — Codex won't run outside a git directory. Use `mktemp -d && git init` for scratch
+2. **Git check** — use a repository by default; use `codex exec --skip-git-repo-check` only for an authorized non-Git workspace, with independent change tracking.
 3. **Use `exec` for one-shots** — `codex exec "prompt"` runs and exits cleanly
 4. **`--sandbox workspace-write` for building** — auto-approves changes within the sandbox (`--full-auto` is deprecated for this)
 5. **Background for long tasks** — use `background=true` and monitor with `process` tool

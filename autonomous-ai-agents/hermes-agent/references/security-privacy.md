@@ -10,7 +10,9 @@ Secret redaction is **on by default** — tool output (terminal stdout, `read_fi
 hermes config set security.redact_secrets true       # keep enabled globally
 ```
 
-**Restart required.** `security.redact_secrets` is snapshotted at import time — toggling it mid-session (e.g. via `export HERMES_REDACT_SECRETS=false` from a tool call) will NOT take effect for the running process. Tell the user to change it in config from a terminal, then start a new session. This is deliberate — it prevents an LLM from flipping the toggle on itself mid-task.
+Redaction is not a guarantee that every credential will be recognized: never print the full environment, mocked call arguments containing it, or secret-bearing diagnostic output. Run synthetic tests with an explicit allowlist of required environment variable names. If exposure is suspected, inspect the exact failing tool output and stored session artifacts programmatically, compare values locally without printing them, and report only confirmed affected variable names and scope; one safe failure does not prove other failures were safe.
+
+Restart required. `security.redact_secrets` is snapshotted at import time — toggling it mid-session (e.g. via `export HERMES_REDACT_SECRETS=false` from a tool call) will NOT take effect for the running process. Tell the user to change it in config from a terminal, then start a new session. This is deliberate — it prevents an LLM from flipping the toggle on itself mid-task.
 
 Disable only when you deliberately need raw credential-like strings for debugging or redactor development:
 ```bash

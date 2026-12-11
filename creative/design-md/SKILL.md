@@ -127,17 +127,19 @@ if the value type is valid. Unknown component properties produce a warning.
 
 ## Workflow: authoring a new DESIGN.md
 
-1. **Ask the user** (or infer) the brand tone, accent color, and typography
-   direction. If they provided a site, image, or vibe, translate it to the
-   token shape above.
-2. **Write `DESIGN.md`** in their project root using `write_file`. Always
-   include `name:` and `colors:`; other sections optional but encouraged.
-3. **Use token references** (`{colors.primary}`) in the `components:` section
-   instead of re-typing hex values. Keeps the palette single-source.
-4. **Lint it** (see below). Fix any broken references or WCAG failures
-   before returning.
-5. **If the user has an existing project**, also write Tailwind or DTCG
-   exports next to the file (`tailwind.theme.json`, `tokens.json`).
+1. **Establish the direction and approval state.** Ask or infer the brand tone,
+   accent and typography direction, but distinguish a provisional direction
+   from approved exact token values. Do not turn illustrative mockup colors,
+   fonts or dimensions into normative tokens without agreement.
+2. **Write `DESIGN.md`** at the path prescribed by the active workflow, using
+   `write_file`. Include `name:` and `colors:`; if exact colors remain undecided,
+   a clearly labelled draft may keep `colors: {}` and enumerate open choices.
+   Never present an incomplete draft as a validated, implementation-ready system.
+3. **Use token references** (`{colors.primary}`) in components once the
+   referenced tokens exist, instead of re-typing hex values.
+4. **Compare and validate before promotion.** When choosing a color, show candidate palettes on the same representative screen and illustration so the user can compare them without layout changes. If calculating contrast before the full token system exists, name the exact foreground/background pairs tested and do not describe the entire palette or interface as validated. Lint the completed DESIGN.md (see below) before claiming structural or contrast validation; disclose remaining gaps and fix broken references or contrast findings before final approval.
+5. **Export only when requested or authorized by the active workflow.** Do not
+   introduce Tailwind/DTCG implementation artifacts into a design-only phase.
 
 ## Workflow: lint / diff / export
 
@@ -162,7 +164,10 @@ npx -y @google/design.md spec --rules-only --format json
 
 All commands accept `-` for stdin. `lint` returns exit 1 on errors. Use the
 `--format json` flag and parse the output if you need to report findings
-structurally.
+structurally. Require a nonempty, parseable lint report as well as a successful
+exit before claiming validation; an empty exit-zero response is inconclusive.
+If the CLI report cannot be obtained, disclose that and label any independently
+calculated contrast as limited to the exact foreground/background pairs tested.
 
 ### Lint rule reference (what the 7 rules catch)
 

@@ -9,8 +9,8 @@ fi
 
 QUESTION="$1"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GRAPH_WORKSPACE="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+GRAPH_WORKSPACE="$(cd "$SCRIPT_DIR/../../../graphify-graph" && pwd -P)"
 
 cd "$GRAPH_WORKSPACE"
 

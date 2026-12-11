@@ -1,36 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "${1:-}" = "" ]; then
-  echo "Usage: bash skills/skill-graphify/scripts/build.sh <absolute-or-relative-skills-folder>"
-  echo "Example: bash skills/skill-graphify/scripts/build.sh .agents/skills"
+if [ -z "${1:-}" ] || [ ! -d "$1" ]; then
+  echo "Usage: bash build.sh <existing-skills-folder>" >&2
   exit 1
 fi
 
-SKILLS_DIR="$1"
+# Resolve the input before changing directories, and resolve Windows junctions.
+SKILLS_DIR="$(cd "$1" && pwd -P)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+AGENTS_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd -P)"
+GRAPH_WORKSPACE="$AGENTS_ROOT/graphify-graph"
+mkdir -p "$GRAPH_WORKSPACE"
+GRAPH_WORKSPACE="$(cd "$GRAPH_WORKSPACE" && pwd -P)"
+GRAPH_OUT="$GRAPH_WORKSPACE/graphify-out"
 
-if [ ! -d "$SKILLS_DIR" ]; then
-  echo "Skills folder does not exist: $SKILLS_DIR"
-  exit 1
+# Native Windows graphify does not interpret MSYS /c/... paths.
+if command -v cygpath >/dev/null 2>&1; then
+  SKILLS_DIR="$(cygpath -m "$SKILLS_DIR")"
+  GRAPH_OUT="$(cygpath -m "$GRAPH_OUT")"
 fi
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GRAPH_WORKSPACE="$(cd "$SCRIPT_DIR/../.." && pwd)"
-
+export GRAPHIFY_OUT="$GRAPH_OUT"
 cd "$GRAPH_WORKSPACE"
-
-echo "Building Graphify knowledge graph for skills folder only..."
-echo "Skills folder: $SKILLS_DIR"
-echo "Graph workspace: $GRAPH_WORKSPACE"
-
-if graphify --help | grep -q "update"; then
-  graphify update "$SKILLS_DIR"
-else
-  graphify "$SKILLS_DIR"
-fi
-
-echo "Skills graph build completed."
-echo "Expected outputs:"
-echo "- $GRAPH_WORKSPACE/graphify-out/graph.html"
-echo "- $GRAPH_WORKSPACE/graphify-out/GRAPH_REPORT.md"
-echo "- $GRAPH_WORKSPACE/graphify-out/graph.json"
+printf 'Skills folder: %s\nGraph output: %s\n' "$SKILLS_DIR" "$GRAPH_OUT"
+graphify update "$SKILLS_DIR"
+printf 'Skills graph update completed: %s\n' "$GRAPH_OUT"

@@ -55,6 +55,14 @@ Implement fresh from tests. Period.
 
 Before running tests that may inspect environments, subprocess arguments or mocks, start the test process with an explicit allowlist of required system variables and synthetic credentials; failure diagnostics can print full mock arguments or environment dictionaries. Assert on permitted keys or redacted summaries rather than comparing or rendering a real environment. Pass real credentials only to a narrowly scoped integration test that actually requires them, without placing them in command arguments or logs.
 
+When an owner permits a limited experiment but has not acknowledged a license, never set a license-acknowledgement flag as a test shortcut. Give the experiment a semantically separate opt-in, preserve the ordinary production gate (prefer an explicit experimental-only build), and test both builds and fail-closed defaults with synthetic inputs; document that all-features builds can include the experiment.
+
+For interactive Docker launchers that must coexist with an owner's active stack, exercise the actual launcher in a separate process with test-only injected synthetic roots, SDK inputs and browser automation; verify duplicate rejection, stop/restart and failure cleanup against each unpredictable project ID. Do not claim the real offline build or device path was tested when a prebuilt binary or fake worker was substituted.
+
+For bounded-storage end-to-end tests, account for overlapping staged input, copied input and encoder output: leaving less than two input copies free can exercise download ENOSPC instead of transcoding ENOSPC. Observe stage-specific file sizes and filesystem free space, assert failure does not publish partial output, then clear the fill and verify a new request and cleanup.
+
+For browser session changes, test delayed login/logout responses across real tabs with actual cookies, not only mocked React state: a stale `Set-Cookie` can overwrite a newer session after the UI has ignored the response. Verify server-side revocation, Origin/CSRF handling, bounded failure behavior and old-token rejection, and distinguish a retained but revoked cookie from a live session.
+
 Write one minimal test showing what should happen.
 
 **Good test:**

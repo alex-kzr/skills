@@ -27,7 +27,13 @@ a UTF-8 BOM (Notepad does this). Re-save as UTF-8 without BOM;
 `SYSTEMROOT`/`WINDIR`/`COMSPEC` (Python's `socket` needs `SYSTEMROOT` to find
 `mswsock.dll`), not a broken Winsock LSP. The `_WINDOWS_ESSENTIAL_ENV_VARS`
 allowlist in `tools/code_execution_tool.py` covers it; if you still hit it,
-echo `os.environ` inside an `execute_code` block to confirm `SYSTEMROOT` is set.
+check only presence, for example `print('SYSTEMROOT' in os.environ)`. Never
+print the whole environment because unrelated credentials may be present. For
+isolated Windows test subprocesses, include required non-secret system variables
+such as `SYSTEMROOT`, `SYSTEMDRIVE`, `WINDIR`, `COMSPEC`, `PATH`, `TEMP`,
+`TMP`, `USERPROFILE`, `USERNAME` and `USERDOMAIN` in an explicit allowlist;
+check a missing prerequisite before treating all resulting test errors as a
+product regression.
 
 ### Testing on Windows
 

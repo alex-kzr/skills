@@ -45,7 +45,9 @@ bash skills/skill-graphify/scripts/install.sh
 
 ## Building the Graph
 
-The graph indexes the skills folder and generates searchable knowledge graph files.
+The graph indexes the skills folder and generates searchable knowledge graph files. The build scripts resolve the physical skills installation (including Windows junctions) and write directly to its sibling `graphify-graph/graphify-out/` via `GRAPHIFY_OUT`; they never create or move an output directory inside the skills repository. An existing graph is updated in place. On Windows, the PowerShell wrappers require Git Bash.
+
+Run the build script with the intended skills directory as its argument; relative arguments are resolved from the caller's working directory. After building, confirm the reported output path is outside the skills repository, check that `skills/graphify-out/` was not created, and run a query using the query script. When repairing a misplaced graph, back up both it and the existing destination before removing or rebuilding anything; generated artifacts can contain useful state. Do not treat `.gitignore` as a fix for an incorrect output location.
 
 ### Linux/macOS
 
@@ -63,13 +65,15 @@ bash skills/skill-graphify/scripts/build.sh ../../skills
 
 After building, the following files are generated in `graphify-graph/graphify-out/`:
 
-- `graph.html` - Interactive HTML visualization of the skills graph
+- `graph.html` - Optional interactive visualization; Graphify may skip regeneration for large graphs, so an existing file may be stale
 - `graph.json` - Machine-readable knowledge graph
 - `GRAPH_REPORT.md` - Human-readable report with detected skills and categories
 
 ## Querying Skills
 
 ### Common Queries
+
+Run these direct commands from `graphify-graph/`, or use the query scripts below, which select the graph workspace automatically.
 
 ```bash
 # List all skills grouped by domain
