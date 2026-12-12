@@ -93,10 +93,8 @@ def get_data(table_name: str, column: str) -> list:
 ### Hardcoded Secrets Removal
 
 ```python
-# BEFORE - Hardcoded secrets (NEVER commit these)
-API_KEY = "sk-1234567890abcdef"
-DATABASE_URL = "postgres://user:password@localhost/db"
-SECRET_TOKEN = "my-secret-token-123"
+# BEFORE: credentials embedded as literal values in source code (unsafe).
+# Example literals are intentionally omitted to avoid secret-scanner false positives.
 
 # AFTER - Use environment variables
 import os
