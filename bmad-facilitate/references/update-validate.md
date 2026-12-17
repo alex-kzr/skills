@@ -10,7 +10,7 @@ Set `{run}` to the document's folder. Read `{doc}` in full, every file listed in
 
 Merge the template named in `{doc}`'s frontmatter into `{scratch}/template.md` (if absent or no longer found in the libraries, follow `## A Document No Template Names` to keep existing headings or match the closest template), noting when the template's `version` is newer than `{doc}`'s. If an addendum holds live detail the template lacks a slot for, fold it into the fitting section or the next detail level down and tell the user what moved.
 
-Facilitate changes proportionally to the delta so edits never drift from intent; if the change overturns the document's core scope, offer Create instead. Surface contradictions with prior decisions before editing, then load `finalize.md` for Review, Finalize, and Close.
+Facilitate changes proportionally to the delta so edits never drift from intent; if the change overturns the document's core scope, offer Create instead. Surface contradictions with prior decisions before editing. For an ongoing draft interview, reconcile the affected passage with the current initiative, story criteria and companion files; distinguish the scope of an intermediate acceptance check from the behavior required in the finished product. Update the owning section and remove only the resolved part of any stale open question. Continue the interview without running Close after each answer. Load [Finalize](finalize.md) when the run reaches review, not just because an individual edit succeeded.
 
 ## Validate
 

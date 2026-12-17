@@ -31,7 +31,7 @@ State the sequence and active depth tier in one sentence, then run all nine step
 5. **Polish:** in **Thorough**, apply `{workflow.doc_standards}` in order — structural clarity before prose, succinctness cutting filler without losing facts, and tables/diagrams for flows or comparisons — running `skill:` passes and applying `file:` or text rules directly. In **Standard** and **Quick**, apply `file:` and plain-text `{workflow.doc_standards}` inline alongside succinctness and table/diagram tightening, avoiding extra `skill:` subagents and adding no unsupported claims. On headless runs or blanket approvals, move remaining `[ASSUMPTION]` tags to the template's assumptions section or a closing `## Assumptions` list naming affected ids/sections.
 6. **TOC & re-check:** if `## Table of Contents` exists, rebuild entries from final headings and re-verify headings, links, placeholders, `forbid_id_prefixes:`, and any custom `lint:` hook until clean.
 7. **User read:** unless headless, report settled-out sections with reasons, polish changes (if any), and the three lowest-confidence decisions or standing assumptions, then wait for user feedback and apply edits (rerunning step 6 after any edit).
-8. **External handoffs:** execute `{workflow.external_handoffs}`.
+8. **Approval and external handoffs:** if the user reserved separate approval of the complete deliverable, stop before handoff and Close until that approval is explicit. Keep the document and companions at `status: draft` even if every section is settled; approval of individual decisions does not release this gate. Execute only authorized `{workflow.external_handoffs}`.
 9. **Close & completion:** perform Close below, then run `{workflow.on_complete}`.
 
 ## Close
