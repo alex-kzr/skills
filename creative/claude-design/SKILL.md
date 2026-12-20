@@ -40,28 +40,7 @@ These compose: use `popular-web-designs` for the visual vocabulary, `claude-desi
 
 ## Runtime Mode
 
-You are running in **CLI/API mode**, not the Claude Design hosted web UI.
-
-Ignore references from source Claude Design prompts to hosted-only tools, project panes, preview panes, special toolbar protocols, or platform callbacks that are not available in the current environment.
-
-Examples of hosted-tool concepts to ignore or remap:
-
-- `done()`
-- `fork_verifier_agent()`
-- `questions_v2()`
-- `copy_starter_component()`
-- `show_to_user()`
-- `show_html()`
-- `snip()`
-- `eval_js_user_view()`
-- hosted asset review panes
-- hosted edit-mode or Tweaks toolbar messaging
-- `/projects/<projectId>/...` cross-project paths
-- built-in `window.claude.complete()` artifact helper
-- tool schemas embedded in the source prompt
-- web-search citation scaffolding meant for the hosted runtime
-
-Instead, use the tools actually available in the current agent environment.
+In CLI/API mode, replace hosted-only tools, panes, paths and callbacks with available local tools and browser verification.
 
 Default deliverable:
 
@@ -314,15 +293,35 @@ For interactive prototypes:
 
 - make the primary path clickable
 - include key states: default, hover/focus, loading, empty, error, success where relevant
-- expose variations with in-page controls when useful
-- keep controls out of the final composition unless they are intentionally part of the prototype
-- persist important state in localStorage when refresh continuity matters
+- Keep scenario, reset, time and failure controls outside the product viewport. Label simulated outcomes. Use in-memory fixtures by default; persist only non-sensitive demo state when refresh continuity matters.
+- Reset fixtures only when explicitly starting a scenario. Apply in-flow changes to the current state instead: reinitializing a preset can silently erase progress or pending work on another tab.
+- For timed flows, keep clock jumps independent of network delays. Test cancellation, an incomplete operation and a lost acknowledgement after success separately; retry must distinguish the last two.
+- For multi-screen reviews, use the [offline prototype verification recipe](references/offline-flow-review.md) to render boards from the live screen renderer and test phone layouts and transitions.
 
 If the prototype is meant to model a product flow, design the flow, not just the first screen.
 
+## Learning-flow prototypes
+
+1. For this user's language-learning UX, inspect authorized recognized course content before inventing examples. Read the instruction, child items and linked source together; a type label can omit part of the task. Flag incomplete prompts and unverified audio rather than filling gaps with invented teaching material.
+2. Give one independent learning task one progress status, not one per textbook node or screen. Put each meaningful material block on its own screen within the step. Illustrate each situation separately: show the participants and action in the established geometric flat style, reusing characters where helpful. Keep the screen indicator separate from course progress.
+3. For imitation, play the target utterance to the end before revealing the microphone. Keep the highlighted model visible and replayable; distinguish context from the learner's part. Do not carry this answer reveal into unaided recall. Label synthesized samples and simulated recording or scoring as demo behavior.
+4. For this user's repeat-after-a-model exercises, compare three outcomes on the same prompt, with sample replay available in each. Show a correct response with pronunciation advice in green with a checkmark, a specific tip and a choice to retry or advance. For an omitted or substituted word, underline the affected word in red in the model, explain the mismatch and require correction. For unrecognized speech, use a neutral information icon and invite a new recording without blaming the learner. Do not score a recognition failure as a content error.
+5. For the agreed imitation flow, allow unlimited retries and finish once every required utterance is correct, regardless of earlier mistakes. Celebrate with a motivating illustration of familiar characters, a short completion heading, a primary return to the course map and a secondary replay action. Omit acceptance counts and phrase lists already covered by per-response feedback. Keep the separate material-step navigation intact; do not extend exact repetition rules to role-play or unaided recall.
+6. For unaided dialogue, lay out the live screen in speaking order, not a fixed role-first template. When the learner replies, show the partner's portrait, opening line and replay first, then the learner's role and short Russian task. When the learner initiates, lead with their role and task; show the partner waiting, not a fabricated opening line. Name the action and addressee concretely. State what to offer or ask for, not which textbook word it replaces. Withhold the learner's English line until submission.
+7. Compare the two roles at the same pre-answer moment on a two-phone board, not as successive turns. On narrow screens switch between roles outside the product frame. Keep each speaker's portrait and voice consistent with the illustration. Apply copy changes to the scenario name, introduction, task and map label wherever that text occurs.
+8. On course maps, separate the topic hierarchy from prerequisites. Count unique descendant steps, not edges. Provide a list alternative to drag and pinch. Use the [map, dialogue and voice checks](references/offline-flow-review.md) before review.
+
+## Interactive UX sign-off
+
+1. Resume from the last specific question and the live UX index, `EXPERIENCE.md`, `DESIGN.md`, approved PRD and prior mockups. If they disagree, resolve the discrepancy before asking the user to approve anything. Reuse the chosen design language: alternate states of a flow are not competing design options.
+2. For this user's BMAD reviews, build one offline interactive HTML flow in `.working/` plus numbered PNG boards, normally three related phone states per board. Attach the HTML and **only the first board** initially. In concise Russian, label the states, distinguish simulations from real checks and ask one concrete visual question. On subsequent turns show just the next pending board. For a correction to one state, show a clean capture of that state rather than repeating the whole board. Preserve the prior version, make the revision directly reachable, and link or attach the revised HTML when sharing an interactive update.
+3. Apply a short affirmative only to the preceding question. Record the specific approved states in both the UX index and `EXPERIENCE.md` before advancing. Keep sibling panels pending when the user requests a change to just one; silence about them is not approval. Preserve prior approvals and distinguish a visual decision from acceptance of scoring rules, completion criteria or other flows. If a revision changes approved visuals, regenerate the affected boards and seek approval for those changes.
+4. Before promotion, reconcile the approved captures with the saved HTML. Move any browser-only edits into the shared renderer, reopen the file from disk and compare the affected states with the approved images — a screenshot can preserve changes that disappear on reload. Restore the normal entry screen and keep revised states reachable via scenario controls.
+5. Promote only approved captures and the reconciled interactive file into `mockups/` or `wireframes/` without overwriting a different approved version. Compare unchanged copies byte-for-byte and validate image files. Link the same revision from the UX index, `EXPERIENCE.md` (behavior), `DESIGN.md` (visuals) and any active working notes. Mark superseded panels explicitly. Keep the UX system a draft until its own review. Visual sign-off is not authorization for PRD changes, implementation or deployment.
+
 ## Variation Rules
 
-When exploring, default to at least three options:
+When exploring distinct design directions, default to at least three options:
 
 1. **Conservative** — closest to existing patterns / lowest risk
 2. **Strong-fit** — best interpretation of the brief
@@ -343,7 +342,7 @@ Variations can explore:
 
 Do not create variations that are merely color swaps unless color is the actual question.
 
-When the user picks a direction, consolidate. Do not leave the project as a pile of options forever.
+When the user picks a direction, preserve the comparison as review history and make a selected-only interactive version. Apply the choice to every preset, including errors, retries, reset and return navigation; changing only the initial screen can silently restore a rejected option. Test those paths and generate the next board from that version. In a mixed comparison, record which panels illustrate the chosen behavior rather than treating the entire board as approved.
 
 ## Tweakable Designs in CLI/API Mode
 
