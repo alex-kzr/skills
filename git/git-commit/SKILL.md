@@ -53,34 +53,15 @@ BREAKING CHANGE: `extends` key behavior changed
 
 ### 1. Analyze Diff
 
-```bash
-# If files are staged, use staged diff
-git diff --staged
+For each requested root, verify `git rev-parse --show-toplevel`, branch, upstream and destination. Process nested repositories independently; never stage a child's files or an unintended gitlink in its parent. Check `git status -buall`, **both** `git diff --cached` and `git diff`, and new file contents. In automation, parse `git status --porcelain=v1 -z -uall` without trimming leading spaces — both status columns matter.
 
-# If nothing staged, use working tree diff
-git diff
-
-# Also check status
-git status --porcelain
-```
+Review complete blobs, not clipped display lines. Check credentials, personal identifiers, private hostnames, deployment paths and topology; inspect suspected matches in redacted context. Treat whitespace-only `git diff --check` findings as advisory for scheduled sync unless repository policy requires otherwise. Never normalize a signed file to silence whitespace warnings; verify its signature and compare the executable portion instead.
 
 ### 2. Stage Files (if needed)
 
-If nothing is staged or you want to group changes differently:
+**Never commit secrets.** During scheduled sync, exclude a questionable file, both sides of a rename and dependent changes. Preserve their worktree and index state. Continue with independent safe files in the same repository and with other repositories. Skip partially staged paths in unattended runs: `commit --only` takes the working copy, not just staged hunks.
 
-```bash
-# Stage specific files
-git add path/to/file1 path/to/file2
-
-# Stage by pattern
-git add *.test.*
-git add src/components/*
-
-# Interactive staging
-git add -p
-```
-
-**Never commit secrets** (.env, credentials.json, private keys).
+Use an explicit list of reviewed whole files, never directories or globs. Include new files with `git --literal-pathspecs add -- "${new_paths[@]}"` only when that list is nonempty. Record approved contents and excluded index entries; recheck for concurrent edits immediately before committing. Re-review changed candidates or defer them.
 
 For mixed worktrees, isolate the requested hunks and test the staged snapshot rather than the entire working tree; avoid committing unrelated WIP just because it shares a file. Before using an alternate index, record the normal index and HEAD; a commit through the alternate index advances HEAD but leaves the normal index unchanged, making committed changes appear as staged reversions. Afterward, inspect `git diff --cached` and reconcile only paths whose normal index was confirmed clean before the commit; preserve any pre-existing or concurrently staged changes. Verify the commit tree and final status in each nested repository.
 
@@ -95,10 +76,15 @@ Analyze the diff to determine:
 ### 4. Execute Commit
 
 ```bash
-# Single line
-git commit -m "<type>[scope]: <description>"
+# Reviewed whole files only; never fall back to the full index for an empty list.
+if (( ${#approved[@]} )); then
+  git --literal-pathspecs commit --only -m "$message" -- "${approved[@]}"
+fi
+```
 
-# Multi-line with body/footer
+Alternative, only when the entire index is approved (including any selectively staged hunks):
+
+```bash
 git commit -m "$(cat <<'EOF'
 <type>[scope]: <description>
 
@@ -108,6 +94,12 @@ git commit -m "$(cat <<'EOF'
 EOF
 )"
 ```
+
+### 5. Verify and, only when authorized, publish
+
+Compare each commit's paths and blobs with the approved snapshot and verify excluded index entries are unchanged. Resolve the live upstream SHA with `git ls-remote --exit-code "$remote" "$ref"` using the full branch ref. Require a known ancestor and inspect **every** outgoing commit, including pre-existing ones and their messages: a later deletion does not remove a secret from history. If that history is unsafe or cannot be verified, withhold the branch without rewriting it.
+
+Push only the reviewed tip with `git push --no-follow-tags "$remote" "$sha:$ref"`. Read the remote ref again and compare it with the reviewed SHA and current HEAD. Separately run `git status -buall`: matching commits do not prove a clean worktree. Report each repository's commit, verified push, skipped files and safe reasons in concise Russian. For scheduled jobs, inspect the run report, not just scheduler success. Test selective sync against a disposable bare remote with one approved file, one excluded staged file and one excluded untracked file; assert only the approved file arrived and the others retained their original states.
 
 ## Best Practices
 
@@ -120,7 +112,7 @@ EOF
 
 ## Git Safety Protocol
 
-- NEVER update git config
+- Never persist Git configuration changes as a side effect of committing or pushing. Use per-command options for authentication.
 - NEVER run destructive commands (--force, hard reset) without explicit request
 - NEVER skip hooks (--no-verify) unless user asks
 - NEVER force push to main/master
