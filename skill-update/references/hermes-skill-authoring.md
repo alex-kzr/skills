@@ -48,10 +48,9 @@ In body text, link to other skills by name.
 
 ## Editing Existing In-Repo Skills
 
-1. Read the current SKILL.md with `skill_view`
-2. Use `skill_manage(action='patch')` for targeted edits
-3. Use `skill_manage(action='edit')` for full rewrites
-4. Run validation after edits
+1. Load the exact target with `skill_view` in the current review, including `file_path` for an existing reference. When names collide, use the same qualified category/name on both read and write to avoid patching a project override.
+2. Use `skill_manage` with `action='patch'` and a unique old and new string. Reserve a full-content patch for a necessary rewrite.
+3. Check the batch result before reporting changes: one failed operation rolls back the whole batch. Validate against the intended loader.
 
 ## Common Pitfalls
 
@@ -59,7 +58,7 @@ In body text, link to other skills by name.
 2. **Missing frontmatter** — name and description are required
 3. **Over-sized SKILL.md** — move detailed content to references/
 4. **Broken relative links** — always use paths relative to skill root
-5. **Not validating** — always run quick_validate.py after changes
+5. Using a generic validator as the only check — also verify the target loader accepts the skill.
 
 ## Verification Checklist
 

@@ -187,6 +187,10 @@ When editing the (newly-generated or existing) skill, remember that the skill is
 
 After substantial revisions, or if the skill is particularly tricky, you should use subagents to forward-test the skill on realistic tasks or artifacts. When doing so, pass the artifact under validation rather than your diagnosis of what is wrong, and keep the prompt generic enough that success depends on transferable reasoning rather than hidden ground truth.
 
+#### Separate reusable guidance from private context
+
+Treat shared skills and their supporting files as publishable even when accessed through a local profile: a junction can point into a synchronized Git checkout. Preserve the diagnostic steps, decision criteria and verification method, but replace real device names, private paths, endpoints and site topology with role names and instructions to consult an authorized inventory. Do not copy the original into a backup under the skill. Check the entire proposed text, not only token patterns: operational details can identify a deployment without containing a password.
+
 #### Start with Reusable Skill Contents
 
 To begin implementation, start with the reusable resources identified above: `scripts/`, `references/`, and `assets/` files. Note that this step may require user input. For example, when implementing a `brand-guidelines` skill, the user may need to provide brand assets or templates to store in `assets/`, or documentation to store in `references/`.
@@ -238,7 +242,7 @@ Once development of the skill is complete, validate the skill folder to catch ba
 scripts/quick_validate.py <path/to/skill-folder>
 ```
 
-The validation script checks YAML frontmatter format, required fields, and naming rules. If validation fails, fix the reported issues and run the command again.
+The validation script checks YAML frontmatter format, required fields, and naming rules. Fix introduced errors and rerun. For imported skills, compare rejected fields with the original frontmatter and check the target loader's schema. A Codex validator may reject existing Hermes fields such as `author`, `version` and `platforms`; preserve valid target metadata, distinguish baseline warnings from regressions and report which validation actually passed.
 
 ### Step 5.5: Update DESCRIPTION.md
 
