@@ -17,7 +17,7 @@ Create, clone, fork, configure, and manage GitHub repositories. Each section sho
 
 ## Prerequisites
 
-- Authenticated with GitHub (see `github-auth` skill)
+- Confirm the target host and account using [Authentication Setup](#authentication-setup).
 
 ### Setup
 
@@ -25,20 +25,13 @@ Create, clone, fork, configure, and manage GitHub repositories. Each section sho
 if command -v gh &>/dev/null && gh auth status &>/dev/null; then
   AUTH="gh"
 else
-  AUTH="git"
-  if [ -z "$GITHUB_TOKEN" ]; then
-    if [ -f ~/.hermes/.env ] && grep -q "^GITHUB_TOKEN=" ~/.hermes/.env; then
-      GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" ~/.hermes/.env | head -1 | cut -d= -f2 | tr -d '\n\r')
-    elif grep -q "github.com" ~/.git-credentials 2>/dev/null; then
-      GITHUB_TOKEN=$(grep "github.com" ~/.git-credentials 2>/dev/null | head -1 | sed 's|https://[^:]*:\([^@]*\)@.*|\1|')
-    fi
-  fi
+  AUTH="git"  # Use the configured Git helper, not a scraped credential file.
 fi
 
 # Get your GitHub username (needed for several operations)
 if [ "$AUTH" = "gh" ]; then
   GH_USER=$(gh api user --jq '.login')
-else
+elif [ -n "${GITHUB_TOKEN:-}" ]; then
   GH_USER=$(curl -s -H "Authorization: token $GITHUB_TOKEN" https://api.github.com/user | python3 -c "import sys,json; print(json.load(sys.stdin)['login'])")
 fi
 ```
@@ -59,7 +52,7 @@ REPO=$(echo "$OWNER_REPO" | cut -d/ -f2)
 Cloning is pure `git` — works identically either way:
 
 ```bash
-# Clone via HTTPS (works with credential helper or token-embedded URL)
+# Clone via HTTPS with a credential helper, never a token in the URL
 git clone https://github.com/owner/repo-name.git
 
 # Clone into a specific directory
@@ -578,17 +571,21 @@ gh auth status 2>/dev/null || echo "gh not authenticated"
 git config --global credential.helper 2>/dev/null || echo "no git credential helper"
 ```
 
-### Decision Tree
-1. If `gh auth status` shows authenticated → use `gh` for everything.
-2. If `gh` installed but not authenticated → run `gh auth login`.
-3. If `gh` not installed → use git-only method below.
+### Noninteractive GitHub HTTPS (including Windows Git Bash)
 
-### Git-Only Authentication (No gh, No sudo)
-**HTTPS with Personal Access Token (Recommended):**
-1. User creates token at https://github.com/settings/tokens (scopes: `repo`, `workflow`, `read:org`).
-2. Configure: `git config --global credential.helper store`
-3. Test: `git ls-remote https://github.com/<user>/<repo>.git` (username + token as password).
-4. Alternative cache: `git config --global credential.helper 'cache --timeout=28800'`
+1. Confirm `gh auth status --hostname github.com` selects the intended account and `gh repo view OWNER/REPO --json visibility,viewerPermission` matches the authorized destination. Verify all fetch and push URLs point to that same HTTPS repository before passing credentials. Public `ls-remote` may work anonymously; it proves neither push access nor helper selection. The CLI's preferred protocol does not change an existing Git remote.
+2. Use the authenticated CLI as the sole helper for that command. The empty first helper clears inherited selectors without changing persistent configuration. Apply a bounded timeout to each operation.
+
+```bash
+ghgit() {
+  GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=Never GH_PROMPT_DISABLED=1 \
+    git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"
+}
+ghgit ls-remote --exit-code "$remote" "$ref"
+```
+
+3. Use the verified upstream remote and full branch ref. After authorization and outgoing-history review, use `ghgit push --no-follow-tags "$remote" "$sha:$ref"`. Re-read the live ref with `ghgit ls-remote` even after a timeout, before any retry: the remote may have accepted the update. If the ref advanced unexpectedly, stop and reassess.
+4. If no authenticated CLI is available, use an existing OS-backed Git helper or a verified SSH remote. Keep interactive login separate from scheduled runs. Do not extract credentials from files, log tokens, or enable plaintext storage.
 
 ### SSH Key Setup
 ```bash
@@ -642,7 +639,7 @@ gh issue close 42 --comment "Fixed in #43"
 
 ### REST API Fallback (curl)
 ```bash
-GITHUB_TOKEN=$(grep "github.com" ~/.git-credentials 2>/dev/null | head -1 | sed 's|https://[^:]*:\([^@]*\)@.*|\1|')
+# Only use this fallback with credentials already provisioned securely for the API.
 curl -s -H "Authorization: token $GITHUB_TOKEN" \
   "https://api.github.com/repos/$OWNER/$REPO/issues?state=open" | python3 -c "
 import sys, json

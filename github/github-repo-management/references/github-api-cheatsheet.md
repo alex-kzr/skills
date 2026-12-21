@@ -2,12 +2,7 @@
 
 Base URL: `https://api.github.com`
 
-All requests need: `-H "Authorization: token $GITHUB_TOKEN"`
-
-Use the `gh-env.sh` helper to set `$GITHUB_TOKEN`, `$GH_OWNER`, `$GH_REPO` automatically:
-```bash
-source "${HERMES_HOME:-$HOME/.hermes}/skills/github/github-auth/scripts/gh-env.sh"
-```
+Prefer `gh api` with the authenticated account and verified repository. Use the curl examples only with credentials already provisioned for the API. See [Authentication Setup](../SKILL.md#authentication-setup) for Git transport.
 
 ## Repositories
 
