@@ -141,6 +141,12 @@ if the value type is valid. Unknown component properties produce a warning.
 5. **Export only when requested or authorized by the active workflow.** Do not
    introduce Tailwind/DTCG implementation artifacts into a design-only phase.
 
+## Check state and overlay contrast
+
+1. Read the actual color tokens and component rules. List the pairs carrying meaning: text against surface, selection cue against its fill, fill against its surroundings, and focus outline against adjacent colors. A legible numeral does not prove its selection is distinguishable. If the fill is subtle, test a separate symbol before changing an approved palette.
+2. In `execute_code`, normalize sRGB channels to 0–1. For ordinary source-over compositing in encoded sRGB, calculate each backing channel as `a * overlay + (1 - a) * backdrop` **before** linearization. For white text on black backing over white, the channel is `1 - a`. Use the least opaque point under the content, not the gradient endpoint. State the compositing assumption; do not substitute this model for rendered measurements when blending differs.
+3. Linearize each channel with `c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4`. Calculate relative luminance `L = 0.2126*r + 0.7152*g + 0.0722*b` and ratio `(max(L1, L2) + 0.05) / (min(L1, L2) + 0.05)`. Compare unrounded values to the agreed criterion for that role; round only for display. Distinguish text size and weight from non-text state cues. Token lint alone does not cover a changing backdrop.
+
 ## Workflow: lint / diff / export
 
 The CLI is `@google/design.md` (Node). Use `npx` — no global install needed.
