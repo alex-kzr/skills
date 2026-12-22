@@ -18,6 +18,16 @@ Use this as a consistency check, not a questionnaire or a set of default securit
 5. Contrast a temporary disconnect, confirmed session expiry and deliberate sign-out. Trace an unsent edit, a pending save and active playback independently. Check what is discarded, what is reloaded from the server and what reopens after sign-in. Do not carry a private draft into another session by default: the next person at a shared browser may differ. Agreement on clearing an editor does not decide playback or cross-tab behavior.
 6. Replay the same background tab twice: first return while the original session is valid, then expire that session, sign in elsewhere in the same browser and return. Distinguish a valid replacement session from continuation of the original one. Check when the returning tab verifies access, whether it asks for credentials, which screen opens and whether media starts while hidden. Qualify the ordinary resume rule in place: sharing a new login need not restore the old selection, playback position or unsaved input.
 
+## Distinguish late results from a new attempt
+
+- After a sign-in timeout, distinguish masking, clearing and refocusing the password. If the next explicit action checks for a session first, apply empty-field validation to credential submission, not to that check. Trace confirmed active, confirmed absent and unknown separately; a failed check must not trigger a credential resend. Confirm whether a late success may open private content or start media unattended.
+- Separate a delayed sign-out response from a newly issued retry in a stale tab. Ignoring an old response protects current UI state but cannot stop a fresh request from acting on a replacement session. Compare manual retry and reload-triggered retry after another tab signs in. If the contract cannot identify the intended session, flag the unresolved action instead of promising safe retries.
+
+## Trace form continuity on mobile
+
+- Compare first opening, rotation with the keyboard open, switching apps while the password is revealed, and returning after a server response. Do not reapply initial focus on rotation. Keep the active field and its error above the keyboard; if the form cannot fit, allow page scrolling rather than shrinking type or controls. A privacy mask on backgrounding must not undo password clearing required by a later response.
+- Distinguish local empty-field validation from dispatch. A session-expiry notice that clears on submission must survive a blocked or locally invalid attempt. Keep the informational notice separate from field errors and server failures. Replay rotation during a pending sign-in and a retry countdown: neither should restart or trigger a second request.
+
 ## Check overlapping limits
 
 - Separate code lifetime, retry delay, delivery quota and verification attempts. For each, note what it applies to, what starts or resets it, which events count and which action it blocks. Distinguish a failed delivery, a wrong code and a lost connection.
