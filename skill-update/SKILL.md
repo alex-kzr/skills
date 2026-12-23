@@ -191,6 +191,8 @@ After substantial revisions, or if the skill is particularly tricky, you should 
 
 Treat shared skills and their supporting files as publishable even when accessed through a local profile: a junction can point into a synchronized Git checkout. Preserve the diagnostic steps, decision criteria and verification method, but replace real device names, private paths, endpoints and site topology with role names and instructions to consult an authorized inventory. Do not copy the original into a backup under the skill. Check the entire proposed text, not only token patterns: operational details can identify a deployment without containing a password.
 
+For a project-specific preference, workflow or product decision, first follow the project catalog entry in the [local skills index](../DESCRIPTION.md). Reuse the matching skill or initialize a focused one under `project-skills/<project-code>/` and register both catalog levels. Verify the nested repository and private destination before storing non-secret project context. Keep shared skills project-neutral: refer to the active project's skill by role, not by a private name or path. Never store credentials, personal records, private endpoints or raw backups in either repository. If project ownership or privacy is uncertain, ask instead of guessing.
+
 #### Start with Reusable Skill Contents
 
 To begin implementation, start with the reusable resources identified above: `scripts/`, `references/`, and `assets/` files. Note that this step may require user input. For example, when implementing a `brand-guidelines` skill, the user may need to provide brand assets or templates to store in `assets/`, or documentation to store in `references/`.
