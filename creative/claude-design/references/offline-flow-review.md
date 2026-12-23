@@ -13,6 +13,10 @@
 3. For timers, test just before and at release, crossing a rolling-window limit, expiry and retry. Confirm an unsuccessful request does not consume a success-only quota and that the controlling countdown reflects all applicable gates. Check busy controls, input retention and retry results as well as the terminal screen.
 4. Check each scenario × tab at normal and enlarged text (e.g. `document.documentElement.style.fontSize = '130%'`). Include narrow portrait, landscape and tablet widths. Verify the active label, reachable bottom content, control sizes and no overlap. Inspect screenshots too: page width alone misses wrapped labels and clipped flex children. Return the browser to normal scale and clear emulation afterward.
 
+### Written exercise review
+
+For a multi-prompt written exercise, actually type an answer, submit a meaning reversal, visit help and return, edit the retained input and finish without jumping between presets. Verify duplicate submits are blocked and later prompts are not exposed. If the course keeps only completion flags, review earlier prompts without user answers, and check that a replay starts blank without losing credit. Never assume a read-only answer history. Test the opposite reversal independently. Keep a limited offline answer list clearly distinct from a validated answer key, and verify the item order and count against the source. When reusing audio code, run a syntax check on the combined script to catch duplicate timers or browser global names before screenshotting.
+
 ### Shared detail views and return paths
 
 1. Use one renderer such as `card(entry, progress, origin)`. For vocabulary, compare the same entry in three reachable states: new from an exercise, studied from that exercise, studied from the personal list. Check that the word, forms, audio, translation and links match across panels; compare the two studied panels' personal blocks independently of their navigation. Never derive membership from the route.
