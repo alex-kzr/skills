@@ -26,6 +26,15 @@ When `action_needed` is false, proceed directly. When it is true:
 - Complete the user's primary request in the same flow rather than dropping it behind the notice.
 - When `first_run` is true, after finishing setup or answering the user's request, warmly ask the user if they want a quick tour of what you can do here (`references/tutorial.md`), and silently run `uv run "{skill-root}/scripts/startup_check.py" --project-root "{project-root}" --mark-onboarded` without mentioning that flag or state file so the offer does not repeat if they move on.
 
+## Routing an approved build
+
+When the user names a project-installed developer and build workflow, activate those local skills through their declared entry points. Resolve the exact story and existing plan with the installed ticket tool; resume the recorded route rather than replanning or treating unrelated blocked work as a prerequisite. Follow the rendered steps in order. For a plan-only handoff, record the user's execution limits in editable implementation notes before dispatch; do not rewrite approved intent or pad the prescribed prompt. Keep build status in the owning artifact and distinguish synthetic verification, independent review and owner acceptance.
+
+1. Preserve the baseline before the first implementation handoff. If the workflow allows `NO_VCS`, use [scoped snapshots and reversible review diffs](references/build-baseline.md).
+2. Before review, map each matrix row to an assertion that ran on this revision. Check discovery, skips and expected outcomes, not just totals. Rerun any separate reproducer that failed before the fix; a passing suite may not include it.
+3. On resuming `in-review`, read the rendered review step and the plan's mode, source, counter and triage log. Honor a pinned mode. Match all required results to the current diff before triage. Carry a prior verdict only if location, claim and relevant code still match; do not defer the same gap twice. Verify other findings against callers and guards, record individual verdicts, then group by cause.
+4. Count loopbacks, not review launches or findings. Match the reviewed snapshot to its triage and change-log entries before advancing `review_loop_iteration`; a resumed handoff can land between recording a return and executing it. Apply the rendered limit exactly once per return. If the increment exceeds the limit, stop before reverting code or dispatching another implementation and escalate with the verified findings. Reaching the limit alone does not cancel review of the last permitted implementation.
+
 ## Actions
 
 When the request (or any part of it) involves one of these actions, load its reference and follow it rather than answering from `knowledge.py`:
