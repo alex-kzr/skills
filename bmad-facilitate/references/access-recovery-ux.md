@@ -21,7 +21,7 @@ Use this as a consistency check, not a questionnaire or a set of default securit
 ## Distinguish late results from a new attempt
 
 - After a sign-in timeout, distinguish masking, clearing and refocusing the password. If the next explicit action checks for a session first, apply empty-field validation to credential submission, not to that check. Trace confirmed active, confirmed absent and unknown separately; a failed check must not trigger a credential resend. Confirm whether a late success may open private content or start media unattended.
-- Separate a delayed sign-out response from a newly issued retry in a stale tab. Ignoring an old response protects current UI state but cannot stop a fresh request from acting on a replacement session. Compare manual retry and reload-triggered retry after another tab signs in. If the contract cannot identify the intended session, flag the unresolved action instead of promising safe retries.
+- Separate a delayed sign-out response from a newly issued retry in a stale tab. Ignoring an old response protects current UI state but cannot stop a fresh request from acting on a replacement session. For both manual and reload-triggered retries, switch sessions twice in separate walkthroughs: before the preliminary check, then between that check and the actual sign-out. Require the server to match the intended session to the presented credential at revocation time; a client-side check leaves a race. Confirm that a delayed response cannot overwrite the replacement session's cookie, not just that the UI ignores it. If identity is uncertain, flag the unresolved action instead of promising safe retries.
 
 ## Trace form continuity on mobile
 
