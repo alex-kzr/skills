@@ -63,6 +63,8 @@ For bounded-storage end-to-end tests, account for overlapping staged input, copi
 
 For browser session changes, test delayed login/logout responses across real tabs with actual cookies, not only mocked React state: a stale `Set-Cookie` can overwrite a newer session after the UI has ignored the response. Verify server-side revocation, Origin/CSRF handling, bounded failure behavior and old-token rejection, and distinguish a retained but revoked cookie from a live session.
 
+When verifying cross-tab sign-out, delay both the HTTP response and the tab notification independently. Suppress notifications during suspension, then deliver an obsolete storage event after a replacement session was confirmed. Check server session identity separately from visible UI and media state.
+
 Write one minimal test showing what should happen.
 
 **Good test:**
