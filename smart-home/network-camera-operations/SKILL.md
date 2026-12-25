@@ -1,16 +1,35 @@
 ---
 name: network-camera-operations
-description: Use when operating cameras or diagnosing live streams.
+description: Use when reviewing camera systems or diagnosing streams.
 ---
 
 # Network camera operations
+
+For an architecture review, use the [static review checklist](references/static-review.md) before proposing changes. In a read-only document review, trace code and existing evidence only. Do not start services, run tests, connect to devices, inspect secret files or change settings. Treat the operational procedures below as future checks requiring separate authorization.
+
+## Synthetic-only verification
+
+When only synthetic testing is authorized, keep the real deployment, credentials, cameras and device networks out of the test path. Do not start a shared container engine without confirming that restart policies cannot bring up real device clients. Treat synthetic results as scoped evidence, never operational acceptance.
+
+1. Inspect launchers, mounts and inherited configuration first. Use generated credentials, ephemeral test certificates, synthetic media and a fresh browser context. For Compose validation use `COMPOSE_DISABLE_ENV_FILE=1 docker compose -f <file> config -q` with explicit synthetic inputs after checking for service-level `env_file` and secret paths. Do not bring up the operational stack.
+2. Build the declared application target unchanged and inspect its runtime contents. Use `docker run --rm --network none` for isolated tests. For a multi-container fixture, share only the isolated container's network namespace via `--network container:<fixture>` or a private socket. Keep browser relays on loopback, with no published device-facing ports. For HTTPS with QUIC, reserve TCP on `127.0.0.1:0`, then bind UDP4 to the assigned port on the same address and await `listening`. A free TCP port can be excluded for UDP on Windows. On `EACCES` or `EADDRINUSE`, close both sockets and pick a new candidate with a bounded retry count; propagate other errors. Hold the reservations until the inner relay binds a distinct port, then release them immediately before spawning the gateway. Race readiness against process exit and a deadline; on early exit inspect the gateway's bind error instead of retrying browser connections or changing host exclusions. Retry transient startup refusals, not certificate failures.
+3. Assert rejection of untrusted peers and verify each actual TLS hop. State explicitly if a bridge, rather than the browser, validates the certificate. Exercise real browser cookies and decoded frames. For a continuity threshold, require advancing playback time past it on the same response; a hidden reconnect can make elapsed time alone pass. Check cleanup of test-owned child processes, sockets, containers and volumes even after failures.
+
+For offline regression runs, inspect a previously built synthetic test image for its working directory and toolchain. Mount current source, tests and locked inputs read-only. Keep build output in the disposable container. If using named BuildKit contexts to replace unavailable stages, supply clean inputs at the expected paths and verify the assembled files, permissions, user and dependencies. Report this as an assembly check, not a pass of the normal build. Rerun playback checks against the exact image ID when the normal target builds again.
+
+For shared captures, distinguish repeated polls from new subscriptions. Check cancellation and resubscription with and without another viewer. Verify revocation and expiry before the first read, between chunks and during capture. Distinguish a clean end of delivery from a transport error, and check that an independent viewer still receives intact media. Do not claim to retract bytes already sent.
+
+Test cross-tab sign-out with playback already active, delayed responses and missing notifications. Verify playback teardown, the eventual UI state and the effect on independent and replacement sessions separately. Exercise expiry without extra requests that might trigger cleanup. Use the active project's verification skill for build inputs and expected transitions.
+
+For a Windows background browser fixture, pass the verified absolute scratch path as the fixture root and TEMP/TMP/TMPDIR explicitly. A background shell can resolve TMPDIR differently from a foreground probe. Before hovering a disabled preview, scroll it into the viewport and verify the center hit target with elementFromPoint; a bounding box alone may describe a point below the viewport.
+
+## Device and clock checks
 
 1. Identify the camera from project documentation and prior measured evidence before asking for its model or recommending the vendor app. Treat a user's report that an app cannot connect as an observed limitation, not a diagnosed cause.
 2. For time settings, read `GetSystemDateAndTime` from the ONVIF Device service first; compare the camera's UTC to the host's UTC, inspect its timezone, DST flag and Manual/NTP mode separately, and establish the user's desired timezone rather than assuming the host's. Warn that changing time or timezone can affect recording timestamps and archive searches; obtain authorization before modifying it.
 3. For an authorized change, use the discovered Device service and supported `SetSystemDateAndTime` operation, retaining the existing Manual/NTP mode and DST policy unless the user requests otherwise. Manual mode requires a current UTC date and time; generate it immediately before the request. An ONVIF WS-Security UsernameToken PasswordDigest can be computed as Base64(SHA1(nonce bytes + Created UTF-8 + password UTF-8)); use a fresh random nonce and UTC Created timestamp. Retrieve existing credentials securely without printing them, and never include credentials in reports.
 4. Encode the timezone according to the device's documented ONVIF/POSIX convention, not a human-facing UTC offset: in POSIX syntax `GMT-05:00` represents UTC+05:00. Firmware may interpret timezone strings differently, so read back the configuration and independently verify the camera's displayed local time; a successful SOAP response and echoed timezone prove acceptance, not correct display. If `LocalDateTime` is absent, request a visual check of the video overlay or another independent clock display and explicitly mark the result unverified.
-5. On the project's Imou S2E, `GMT-05:00` was accepted but the user-provided video overlay showed UTC−05:00, indicating firmware interprets the sign as a literal offset. `GMT+05:00` was subsequently accepted and read back for Tashkent, and the user confirmed the video overlay displayed the correct time; persistence after reboot was not tested. Do not assume ONVIF's POSIX convention is followed by this device.
-6. Report the requested setting, the actual read-back, unchanged mode, and any missing verification separately. Do not treat discovering an ONVIF service as proof that every write is supported.
+5. Report the requested setting, the actual read-back, unchanged mode, and any missing verification separately. Do not treat discovering an ONVIF service as proof that every write is supported.
 
 ## Live-video latency investigation
 
