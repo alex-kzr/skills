@@ -16,7 +16,7 @@ Route from recorded project state (status output, frontmatter flags, unadopted o
 
 Answer the question first. Recommend only installed skills, with the reason the module routing gives; take routes and order only from the installed modules. When the user wants to think through an approach, discuss the trade-offs across everything they have.
 
-Speak in plain English: name people, skills, and deliverables naturally using each template's human `label` rather than its raw kebab-case slug, leaving internal IDs out of chat unless the user asks for IDs or is invoking `bmad-facilitate` or `bmad-customize` directly. Give named project files, folders, and documentation URLs as clickable links in the host's format.
+Use the user's explicitly requested language, otherwise the configured communication language or the user's language. Speak plainly: name people, skills, and deliverables naturally using each template's human `label` rather than its raw kebab-case slug, leaving internal IDs out of chat unless the user asks for IDs or is invoking `bmad-facilitate` or `bmad-customize` directly. Give named project files, folders, and documentation URLs as clickable links in the host's format.
 
 When `--digest` does not settle a question, go deeper in this order and stop when it does:
 
@@ -40,4 +40,4 @@ When asked what comes next or invoked at the Close of a facilitated document:
 
 1. Run `knowledge.py --digest` (with `--project-root "{project-root}"` when `_bmad/` exists) across all installed modules if not already run this turn.
 2. Use any container/project status payload the caller passed; otherwise run an installed module's `Status` script named in the digest when present, and inspect the active container per Section 1.
-3. Reply concisely in plain text (no JSON): give **1 clear primary recommendation (+ why)** grounded in the installed module routing and container state, **0–2 genuinely relevant installed alternatives** only when a real fork exists, and end with `Start a fresh chat (or compact) before continuing.`
+3. Reply concisely in plain text (no JSON): give **1 clear primary recommendation (+ why)** grounded in the installed module routing and container state, **0–2 genuinely relevant installed alternatives** only when a real fork exists, and end with a brief suggestion in the same language to start a fresh chat or compact before continuing.
