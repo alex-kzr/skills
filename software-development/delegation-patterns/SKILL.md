@@ -35,7 +35,9 @@ A non-Hermes agent (Codex, Claude Code, or any other orchestrator) should read t
 **abstract orchestration decisions** section to decide *what* to do, then follow its own
 CLI-based delegation mechanism (see [CLI-Based Delegation](#cli-based-delegation-codex--claude-code)) to decide *how*.
 
-When dispatching task-board work to a subagent (any agent implementation), fill the prompt
+For a workflow that prescribes an exact handoff, use that prompt instead of the generic envelope or decomposition below. Put execution constraints in the authorized source artifact the child will read, not in a second competing specification.
+
+For other task-board work, fill the prompt
 using the [Standard Subagent Prompt Envelope](../references/subagent-prompt-envelope.md) so
 required context (project root, agents root, skills, plan/task/kanban paths, execution mode)
 is never left implicit.
@@ -225,26 +227,9 @@ delegate_task(
 
 ## 2. Sequential Delegation — Dependent Tasks
 
-Use `delegate_task(goal=...)` for one task at a time when order matters.
+Dispatch one prerequisite at a time with `delegate_task(tasks=[{"goal": "Implement the base module", "context": "..."}])`. For background delivery, end the turn after independent work and a short status. Resume at the result, verify the module and its interface, then dispatch the consumer with that verified interface. Never classify a dispatch receipt as a failed prerequisite and retry it.
 
-```python
-# Create base module first
-base_result = delegate_task(
-    goal="Create module A",
-    context="...",
-    toolsets=["terminal", "file"]
-)
-
-if base_result['status'] != 'completed':
-    raise Exception("Module A creation failed")
-
-# Then create module that depends on A
-delegate_task(
-    goal="Create module B that imports A",
-    context="Uses src.module_a...",
-    toolsets=["terminal", "file"]
-)
-```
+Treat the stage diagrams and code below as orchestration pseudocode. Single-task dispatches use a one-element `tasks` array; evaluate result gates only on delivered terminal results, not the immediate return from a background launch.
 
 ### When Sequential is Required
 
@@ -514,42 +499,16 @@ print(f"Total tests passing: {total_tests}")
 
 ## 6. Error Handling Patterns
 
-### Pattern 1: Retry Failed Tasks
+### Pattern 1: Recover an interrupted handoff
 
-```python
-results = delegate_task(tasks=[...])
-
-failed_tasks = [(i, r) for i, r in enumerate(results) if r['status'] != 'completed']
-
-if failed_tasks:
-    print(f"Failed: {len(failed_tasks)}/{len(results)}")
-    for idx, result in failed_tasks:
-        delegate_task(
-            goal=tasks[idx]['goal'],
-            context=tasks[idx]['context']
-        )
-```
+1. Preserve each child ID alongside its task, input revision or snapshot, and expected output. A dispatch receipt or a populated review-lens list records a launch, not a verdict.
+2. After a restart or interrupted completion, call `delegate_task(action='list')` once and match the child ID, not just the goal. If live, leave it as the sole writer and await normal delivery; a tree between snapshots is not evidence of corruption. If absent, check for a terminal result, then inspect the last recorded operation and reconcile actual writes with the target. Neither a persisted running flag nor an empty live list proves how the task ended.
+3. For an unfinished inspection with unchanged inputs, resume the original reviewer via `delegate_task(action='continue', subagent_id=child_id, message='Complete the original read-only inspection and return findings only.')`. If inputs changed, stage a fresh comparison and review that revision instead. For a writer, continue only the verified remaining work under the original constraints.
+4. Keep downstream gates open until an actual result arrives. Correlate delayed or duplicate notices to their run and revision; a passing test process cannot stand in for an independent review. Apply automatic stage retries below only to confirmed failures safe to replay.
 
 ### Pattern 2: Stage-Level Retry
 
-```python
-def run_stage_with_retry(stage_name, task_or_tasks, max_retries=3):
-    for attempt in range(max_retries):
-        try:
-            if isinstance(task_or_tasks, list):
-                results = delegate_task(tasks=task_or_tasks)
-            else:
-                results = [delegate_task(**task_or_tasks)]
-
-            if all(r['status'] == 'completed' for r in results):
-                return results
-
-            print(f"⚠️ {stage_name} attempt {attempt + 1} failed")
-        except Exception as e:
-            print(f"❌ {stage_name} error: {e}")
-
-    raise Exception(f"❌ {stage_name} failed after {max_retries} attempts")
-```
+Classify each unit separately before retrying. Preserve verified successes. Route unknown outcomes through interrupted-handoff recovery, not the retry queue. For a confirmed transient failure, check for partial effects and retry only the unfinished, replay-safe operation within a bounded budget. If the failure is deterministic, correct its cause before rerunning. A batch-level exception does not identify which units failed.
 
 ### Pattern 3: Rollback on Failure
 
@@ -735,7 +694,7 @@ stage1_results = delegate_task(tasks=[...])
 ### ❌ 4. No Structured Output
 
 **Problem:** Freeform output is hard to parse and aggregate.
-**Fix:** Use the structured FINAL REPORT format in every task context.
+**Fix:** Request structured reports for aggregation only when the governing workflow leaves the response format open. Preserve findings-only review prompts verbatim.
 
 ### ❌ 5. Too Many Concurrent Tasks Without Tuning
 
@@ -778,7 +737,7 @@ delegate_task(tasks=tasks)
 
 ```
 Independent tasks, different files  → delegate_task(tasks=[...])
-Dependent tasks / same files        → delegate_task(goal=...)
+Dependent tasks / same files        → delegate_task(tasks=[one_task]) → verify result → next
 Runtime conditions                  → if result OK → delegate_task(...)
 Complex phased workflow             → 4-stage orchestration
 
@@ -816,7 +775,7 @@ For each task:
 1. Dispatch a fresh subagent with the task spec + relevant context. The subagent must open and execute the task file following [board-task-executor](../board-task-executor/SKILL.md) rules: read the task file, implement, validate against Definition of Done, update kanban and task status.
 2. **Review Stage A (Spec)**: Did the subagent implement what was asked? Check against acceptance criteria.
 3. **Review Stage B (Quality)**: Is the code well-structured, tested, no obvious bugs?
-4. If either review fails: dispatch a new subagent with the review feedback + the original spec.
+4. If a review finds defects, verify each claim before grouping by cause. Follow the governing workflow's repair route: continue the original implementer for scoped corrections when required, or use a fresh implementation context for a revised plan. Recheck the resulting revision rather than reusing the previous test report.
 
 **Stage 3: Integration**
 After all tasks pass review, run the full test suite and verify integration.
@@ -827,11 +786,10 @@ Build `context` from the [Standard Subagent Prompt Envelope](../references/subag
 so the fresh subagent has explicit paths and rules instead of a freeform description:
 
 ```
-delegate_task(
-  goal="Implement task X: <description>",
-  context="<envelope filled in — see subagent-prompt-envelope.md>",
-  toolsets=["terminal", "file"]
-)
+delegate_task(tasks=[{
+  "goal": "Implement the assigned task: <description>",
+  "context": "<completed envelope>"
+}])
 ```
 
 ### Key Pitfalls
