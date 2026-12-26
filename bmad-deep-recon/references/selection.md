@@ -8,6 +8,15 @@ When the decision is **choose between candidates** — technologies, vendors, li
 4. **Cost & lock-in.** Total cost over the product's horizon — license/subscription, hosting, operational load, learning curve — and the cost of leaving. Current pricing pages read directly (≤ 3 mo, always); pricing-change history — a vendor that repriced once will again; migration-away accounts for real exit costs.
 5. **Verdict.** The weighted decision matrix — show the scoring, not just totals; a matrix the user can re-weight is worth more than a verdict they must trust. Then: the pick; the named runner-up and the conditions under which it wins instead; the strongest argument against the pick (from the red-team pass when it ran); the cheapest reversibility hedge (abstraction seam, pilot scope, exit test).
 
+## Physical-product comparison
+
+- Compare each candidate with the cheapest adequate workaround, including mechanical or existing equipment. Identify who experiences the loss, pays, installs and reorders; avoid counting several roles as separate customers.
+- Normalize offers by model, included parts, availability, warranty, date and currency. Keep board, finished device and installed system prices separate. Treat listings as supply evidence, not sales.
+- Compare outsourced assembly, local assembly and finished OEM at the requested volumes. Separate one-time engineering, tooling and compliance from landed parts, labor, test, rejects, warranty and packaging. Show installed price, installer earnings, manufacturer contribution and break-even separately. Stress-test input prices and demand; use ranges with formulas where quotes are unavailable.
+- Score standalone value separately from reuse and expansion. Name the cheapest test that could reverse the ranking, and distinguish planned trials from observed results.
+
+## Evidence and freshness
+
 **Two-source classes (added to the type's own):** pricing figures; performance/scale numbers; any cell that decides between the top two finalists.
 
 **Staleness:** a selection report older than two quarters should be refreshed before anyone acts on it — say so in the report.
