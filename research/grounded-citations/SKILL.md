@@ -110,7 +110,7 @@ PDF/LaTeX, a Sources slide in decks, per-page source lists in wiki output).
 
 ⑤ **Verify before delivering** — `sources.py verify <draft>` exits non-zero on
 unknown ids, on a Sources block that disagrees with the ledger, or (with
-`--min-coverage`) on prose that is too thinly cited. Fix and re-run.
+`--min-coverage`) on prose that is too thinly cited. Compare `info: stats:` with the distinct inline IDs in the saved body, excluding metadata and the bibliography. A successful exit with zero detected citations in a cited document is not verification: the parser may have treated frontmatter `sources:` as the start of the bibliography. Use the [structured Markdown check](references/citation-formats.md#structured-markdown) before claiming coverage.
 
 ⑥ **Chat answers** follow the same steps with the draft in your reply: register
 sources, cite inline, end with the rendered `Sources:` list. For a short answer
@@ -130,13 +130,9 @@ text to a file and attach the sentence(s) that carry each claim:
 python3 "$S" quote 1 --text "Ice is about 9% less dense than liquid water." --from page1.txt
 ```
 
-The quote is rejected unless it appears verbatim in the evidence text
-(insensitive to whitespace, case, and markdown markup — inline links like
-`_[ERAP1](https://…)_` in extracted text match the plain prose a reader sees),
-so a paraphrase or misremembered figure cannot masquerade as evidence.
-Copy-paste from the fetched text; never retype. Quote the sentence as the
-reader sees it — the matcher sees through the extractor's markup for you, so
-you don't have to reproduce link syntax or escaped asterisks in your quote.
+Save an independent capture of the retrieved page, not text composed for `quote --text`. Check the returned URL, successful retrieval, and relevant body content before extracting the quote. Use a fresh destination for each attempt; a failed download can leave a previous file intact, and a successful response can contain only an error page. Never write the proposed quote to a file and pass that file to `--from`: the script checks text membership, not origin. If retrieval fails, use another permitted capture or an independently retrieved primary source with its own ID. Otherwise remove or qualify the unsupported claim, even if an earlier ledger check passed.
+
+Copy the quote from the capture; never retype. Use at least three whitespace-separated words or values for `quote --text`. For table cells, preserve the original numeric formatting and include contiguous neighboring cells from the same row. Check the row label, column and unit separately: a matching number alone does not establish what it measures. Follow [statistical table checks](references/citation-formats.md#statistical-tables) before aggregating figures.
 
 ② **Flag model-knowledge claims with `[unverified]`.** A load-bearing claim
 you could not source gets an explicit marker instead of a citation:
@@ -199,11 +195,7 @@ and read the `info: stats:` line to see the counts before picking a number.
 - **Parallel subagents.** Each subagent has its own working directory; point
   them all at one ledger with `--ledger` (or `HERMES_CITATION_LEDGER`) if their
   outputs get merged, otherwise their ids will collide.
-- **Quoting from a snippet instead of the page.** Evidence quotes must come
-  from the extracted page text, not a search-result description — `web_extract`
-  first, save the text, then `quote --from` that file.
-- **Paraphrasing into `quote --text`.** The verbatim check will reject it; the
-  fix is to find the actual sentence, not to reword until something matches.
+- **Treating one quote as proof of an entire comparison row.** Check each field against its own source: exact model and optional features against manufacturer documentation; price, included parts and stock against the same seller listing. Keep product-card boundaries when extracting catalog text — a neighboring model's price or stock label can otherwise match on the same page. Label accessory totals as calculations, not installed quotes.
 - **Using `[unverified]` as an escape hatch.** It marks the rare claim that
   genuinely cannot be sourced; if most sentences carry it, the task needed more
   retrieval, not more markers.

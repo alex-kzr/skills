@@ -17,6 +17,21 @@ Inline `[n]` immediately after the sentence. Block at the end:
 `--style plain` gives a bare `Sources:` header for chat replies where a
 markdown heading would be noise.
 
+## Structured Markdown
+
+When a template requires YAML `sources:` or a localized source heading:
+
+1. Read the saved document. Collect the distinct numeric citations from the body independently, excluding frontmatter, code examples and bibliography entries. Compare the saved bibliography's ID → URL pairs with `sources.py render --only <comma-separated-ids>` from the same ledger; regenerating a list alone would conceal a stale delivered URL.
+2. If the verifier misreads the structure, make a scratch copy without the leading YAML block. Move only the bibliography to the end under `## Sources` using the rendered entries. Preserve every prose section, including text after an inline bibliography; never truncate the body at the first source heading.
+3. Run `sources.py verify <scratch-copy> --evidence` when evidence is required, otherwise `sources.py verify <scratch-copy>`. Reconcile the detected IDs and distinct count with step 1. For table-only citations, extract each cited row with its column labels into a separate scratch check as plain lines, preserving the original cells and markers. Verify that check against the same ledger and reconcile the union of prose and table IDs with the original. Do not report flattened-table statistics as prose coverage. Leave the original template and language intact; report any remaining mismatch rather than treating a clean exit as proof.
+
+## Statistical tables
+
+1. Retrieve the source table or official export and retain the indicator definition, units, geographic level, period labels and revision note. Do not use the page update date as the observation period.
+2. Select each row by its full label or official code. Preserve missing cells and distinguish a city from a similarly named region. Reject duplicate headers and require equal header and row lengths before selecting `dict(zip(periods, cells, strict=True))[target_period]` — a dropped blank can shift every later value.
+3. Attach verbatim evidence from the original row before converting decimal commas, grouping separators or scale factors. Preserve the row and header context for review. If a cell is too short, use a contiguous excerpt containing the cell, not a fabricated sentence joining nonadjacent labels and values.
+4. Compute derived totals only across non-overlapping rows with the same definition, unit and period. Show the operands and label the result as calculated; a source for the inputs is not independent evidence for the estimate.
+
 ## PDF via LaTeX (`latex-pdf-report` skill)
 
 Use `--style footnotes` and map each id to `\footnote{}` at first use, or keep
