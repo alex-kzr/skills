@@ -9,6 +9,12 @@ Use this as a consistency check, not a questionnaire or a set of default securit
 3. Trace each linking direction separately. Record which existing account must be confirmed and what proves control of the additional method. Do not infer permission to merge accounts from matching addresses or assume reversing the order preserves the same proof.
 4. Distinguish cancellation, provider failure and selecting a different account. For each, check whether a link or new profile is created, whether prior progress changes, where the user returns and which actions remain available. Do not turn acceptance of cancellation into an assumed answer for an account mismatch.
 
+## Check one-time administrator setup
+
+1. For closed registration, trace a fresh installation before any administrator exists. Identify who may create the first account, what domain record it needs and where setup is reachable. If setup is local-only, check both the page and the server operations before public exposure; hiding a link is not access control.
+2. Separate required activation steps from optional integrations. Interrupt setup before a required factor is confirmed, then complete it from two concurrent attempts. Check that no partially authorized account becomes active and only one initial account and linked record survive.
+3. Distinguish an uninitialized installation from a returning installation with no active administrator. Replay restart and owner lockout; a one-time setup flow must not silently become account recovery.
+
 ## Trace sign-in and sign-out across tabs
 
 1. Check the existing form, then trace sign-in separately for rejected credentials, a connectivity failure and a temporary attempt limit. For each, specify the message, retained identifier, password clearing, focus and retry action only where agreed. Check the reveal control and its accessible action name after every outcome: restoring masking does not clear a value. For a timed lockout, compare responses with and without an authoritative retry delay. Show a countdown only when timing is known; otherwise avoid inventing a wait or implying the password was wrong.
