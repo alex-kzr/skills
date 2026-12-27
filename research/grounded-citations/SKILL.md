@@ -112,10 +112,7 @@ PDF/LaTeX, a Sources slide in decks, per-page source lists in wiki output).
 unknown ids, on a Sources block that disagrees with the ledger, or (with
 `--min-coverage`) on prose that is too thinly cited. Compare `info: stats:` with the distinct inline IDs in the saved body, excluding metadata and the bibliography. A successful exit with zero detected citations in a cited document is not verification: the parser may have treated frontmatter `sources:` as the start of the bibliography. Use the [structured Markdown check](references/citation-formats.md#structured-markdown) before claiming coverage.
 
-⑥ **Chat answers** follow the same steps with the draft in your reply: register
-sources, cite inline, end with the rendered `Sources:` list. For a short answer
-you may render the block from `sources.py render --only <ids>` instead of
-writing to a file.
+⑥ **Check the outgoing answer separately.** Compare every new figure, date, feature and status claim in chat with the retrieved passage, even when the linked document passed verification. If a summary adds a target, capacity or percentage not in the checked draft, inspect the supporting passage and attach the additional evidence or omit that detail. Preserve the difference between planned capacity and observed output. Use the host’s required native citations when applicable; otherwise cite inline and end with `sources.py render --only <ids>` for the sources actually cited in chat.
 
 ## Fact-Checking Mode
 

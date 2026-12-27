@@ -5,12 +5,7 @@ mechanics. The wording in SKILL.md is not arbitrary.
 
 ## The structural trick
 
-Hallucinated citations happen when a model reconstructs a URL from memory. If
-the only thing the model has to emit is a small integer it was handed at
-retrieval time, there is nothing to reconstruct — a wrong id is detectable
-(it's not in the ledger) and a wrong URL is impossible (the model never types
-one; `render` does). This is the property Perplexity's product relies on, and
-it's why the ledger, not the prose, owns the URL.
+Register a retrieved URL once and let `render` reuse it. This prevents transcription errors and makes unknown IDs detectable. Check the destination and page identity before relying on the mapping: an existing ID can point to the wrong page, and even a correct page can fail to support the sentence. `verify --evidence` checks for an attached excerpt per source, not support for every claim.
 
 Consequence: **register at retrieval, render mechanically.** Any workflow that
 lets the model type a URL into the Sources block gives the guarantee back.
@@ -49,9 +44,7 @@ to read:
 - Query classes that shouldn't be cited (translation, creative writing, casual
   chat) are exempted by instruction, not by a separate classifier
 
-Perplexity forbids raw URLs in the answer because its UI renders source cards.
-Hermes has no such UI layer in chat or in a written file, so this skill renders
-the id → URL list explicitly instead.
+Use native citation markers in chat when the host renders source cards. For portable documents, keep the explicit ID-to-URL mapping so readers can follow sources outside the chat.
 
 ## Related in-tree implementation
 
