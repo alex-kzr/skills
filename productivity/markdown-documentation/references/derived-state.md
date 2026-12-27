@@ -15,6 +15,13 @@ Trace one change through a graph, index or other derived representation. Ask onl
 2. Test concurrent devices with different viewport sizes. Decide which state resumes on a known device, what a new device offers and what explicit transfer copies versus adapts. Distinguish transferring settings from live synchronization or permission to retain local data. Check account isolation on a shared device.
 3. Test a burst of edits, continuous motion, hiding the tab and two saves arriving in reverse order. A quiet-period timer alone can postpone saving indefinitely; check any approved maximum interval independently. Distinguish an attempted flush from confirmed delivery. Verify that saving layout does not advance the underlying data revision.
 
+## Archival media and versions
+
+1. Trace a damaged original → restored copy → further edit. Check the brief and model for an asset, version and parent link before adding structures. An edit is not independent evidence for a claim about the original.
+2. Distinguish uploaded versions that must survive backup and restore from rebuildable thumbnails.
+3. Check which links, albums, discussions and access rules belong to the item. Bind coordinates and excerpts to the version they describe: a cropped or rotated replacement changes the frame of reference. Do not silently transfer a marker when the viewer switches versions.
+4. Add a first-release check for the agreed subset without promoting a later compound media requirement wholesale.
+
 ## Search data
 
 1. Separate responsibility for matching, ranking and explaining results from ownership of searchable facts and the authorization decision. Test two aliases of the same record and a similarly named unrelated record. A match is not evidence of identity or a relationship. Check suggestions and explanations as well as results for restricted data.
