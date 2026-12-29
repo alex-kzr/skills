@@ -2,9 +2,15 @@
 
 Lifecycle intents on an existing run folder.
 
+## Freshness check
+
+1. Use `uv run "{skill-root}/scripts/recon_kit.py" --project-root "{project-root}"` as the command prefix. Run `staleness --help` against the selected installation. Where it accepts a ledger, use `staleness "{doc_workspace}/claims.md"` with the pack's windows. For JSON input, export the latest verdict per reference with `ref`, `claim`, `class` and known `pub_date`, then run `staleness <claims.json> --windows '<months-by-class JSON>'`. Never substitute an access date for a missing publication date.
+2. Inspect the JSON even on exit 1: positive `stale_count` means findings, not a failed calculation. Treat usage errors or invalid output as an incomplete check, not an empty set. Run this independently of citation and packaging checks so a freshness finding cannot silently skip later checks.
+3. Reconcile returned references against current claims. Flag undated, omitted and unmapped classes as unknown, not fresh. Separate `stale: true` from the earliest future `recheck` among `stale: false` rows; `earliest_recheck` may already be in the past.
+
 ## Refresh
 
-Open the ledger (`uv run "{skill-root}/scripts/recon_kit.py" --project-root "{project-root}" ledger "{doc_workspace}"`), then read `<folder name>.md` and `claims.md` — never re-research from scratch. Build the refresh set mechanically: assemble the claims (`claim`, `class`, `pub_date`) from the ledger, map the pack's freshness bars to a months-per-class JSON, and run `uv run "{skill-root}/scripts/recon_kit.py" --project-root "{project-root}" staleness <claims.json> --windows '<map>'` — the stale flags are the candidate set. Confirm it in one exchange, re-verify just those claims, and deliver a **delta report** (confirmed / changed / overturned, new sources) appended to `<folder name>.md` with the frontmatter `updated` bumped. Claims outside the set keep their status. An overturned load-bearing claim triggers an explicit warning naming the downstream artifacts that consumed it.
+Open the ledger (`uv run "{skill-root}/scripts/recon_kit.py" --project-root "{project-root}" ledger "{doc_workspace}"`), then read `<folder name>.md` and `claims.md` — never re-research from scratch. Run the freshness check above. Present overdue claims and decision-critical unknowns separately. Confirm the refresh set in one exchange, re-verify just those claims, and deliver a **delta report** (confirmed / changed / overturned, new sources) appended to `<folder name>.md` with the frontmatter `updated` bumped. Claims outside the set keep their status. An overturned load-bearing claim triggers an explicit warning naming the downstream artifacts that consumed it.
 
 ## Deepen
 
