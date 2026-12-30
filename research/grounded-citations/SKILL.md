@@ -81,11 +81,7 @@ id within a ledger, so ids stay stable across many search/extract rounds.
 answer or document. Skip the reset when continuing work whose ids are already
 in a draft — reusing the ledger keeps the numbering stable.
 
-② **Register every source at retrieval time.** After each `web_search` /
-`web_extract` / `browser_navigate` / fetch, pass the URLs to `sources.py add`
-(or pipe the raw JSON through `sources.py ingest`). Do this *before* writing
-prose. Registering later, from memory, is the failure mode this skill exists to
-prevent.
+② **Retrieve before registering.** Pass URLs from actual retrieval results to `sources.py add` or pipe the raw results through `sources.py ingest` before writing prose. Inspect the returned page identity and supporting passage. `add` records a supplied URL and title; its access date and successful exit do not show that a page was opened. When reusing a prior digest, credit its original evidence and date unless you actually recheck the source. Track retrieval per URL in a batch: separate inspected passages from failed requests and uninspected downloads. Never apply one successful retrieval date to the whole comparison. For manufacturer tables, use the [datasheet checks](references/citation-formats.md#technical-datasheets) before claiming compatibility. For network cost or availability comparisons, apply the [carrier tariff and coverage checks](references/citation-formats.md#carrier-tariffs-and-coverage) before extrapolating.
 
 ③ **Write cite-while-drafting.** Place the bracketed id(s) immediately after
 each sentence the source supports:
@@ -129,7 +125,7 @@ python3 "$S" quote 1 --text "Ice is about 9% less dense than liquid water." --fr
 
 Save an independent capture of the retrieved page, not text composed for `quote --text`. Check the returned URL, successful retrieval, and relevant body content before extracting the quote. Use a fresh destination for each attempt; a failed download can leave a previous file intact, and a successful response can contain only an error page. Never write the proposed quote to a file and pass that file to `--from`: the script checks text membership, not origin. If retrieval fails, use another permitted capture or an independently retrieved primary source with its own ID. Otherwise remove or qualify the unsupported claim, even if an earlier ledger check passed.
 
-Copy the quote from the capture; never retype. Use at least three whitespace-separated words or values for `quote --text`. For table cells, preserve the original numeric formatting and include contiguous neighboring cells from the same row. Check the row label, column and unit separately: a matching number alone does not establish what it measures. Follow [statistical table checks](references/citation-formats.md#statistical-tables) before aggregating figures.
+Copy the quote from the capture; never retype. Use at least three whitespace-separated words or values for `quote --text`. For laws and standards, capture the operative clause and its scope and exceptions separately using the [applicability checks](references/citation-formats.md#laws-and-standards). For table cells, preserve the original numeric formatting and include contiguous neighboring cells from the same row. Check the row label, column and unit separately: a matching number alone does not establish what it measures. Follow [statistical table checks](references/citation-formats.md#statistical-tables) before aggregating figures.
 
 ② **Flag model-knowledge claims with `[unverified]`.** A load-bearing claim
 you could not source gets an explicit marker instead of a citation:
@@ -182,9 +178,7 @@ and read the `info: stats:` line to see the counts before picking a number.
   only between tasks.
 - **Retyping URLs into the Sources block.** Always `render`. A hand-typed URL
   is an unverified claim.
-- **Citing a search snippet as if you read the page.** A `web_search`
-  description supports only what it literally says. Cite the extracted page
-  when the claim needs the body — `web_extract` it first.
+- **Confusing an indexed offer with a current quote.** If a listing opens an app prompt or unrelated page, retain only what a captured search result literally shows, labeled as a snapshot. Do not infer stock, location, discount or checkout price. Without a captured result or supporting page, omit the number or use an explicitly hypothetical input. Carry that qualification into any calculated total.
 - **Over-citing.** Three ids on a sentence is the ceiling; a citation on every
   clause makes text unreadable and hides which source carries the load.
 - **Citing the ledger in code/config artifacts.** Source comments belong in
@@ -205,9 +199,7 @@ and read the `info: stats:` line to see the counts before picking a number.
 python3 "$S" verify report.md --strict --min-coverage 0.5
 ```
 
-Green means: every `[n]` in the draft exists in the ledger, the Sources block
-lists exactly the cited ids with the ledger's URLs, and the cited share of
-source-bearing sentences meets the threshold. Read the warnings even when the
+Report the scope actually checked: section or whole document, distinct IDs, and any evidence or coverage gate used. A passing structural check establishes marker and bibliography consistency for the checked text, not retrieval, claim support or freshness. Even `--evidence` checks for an excerpt per source, not whether each claim follows from it. Read the warnings even when the
 exit code is 0 — uncited registered sources usually mean a claim lost its
 attribution during editing.
 
