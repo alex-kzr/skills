@@ -47,18 +47,26 @@ bash skills/skill-graphify/scripts/install.sh
 
 The graph indexes the skills folder and generates searchable knowledge graph files. The build scripts resolve the physical skills installation (including Windows junctions) and write directly to its sibling `graphify-graph/graphify-out/` via `GRAPHIFY_OUT`; they never create or move an output directory inside the skills repository. An existing graph is updated in place. On Windows, the PowerShell wrappers require Git Bash.
 
-Run the build script with the intended skills directory as its argument; relative arguments are resolved from the caller's working directory. After building, confirm the reported output path is outside the skills repository, check that `skills/graphify-out/` was not created, and run a query using the query script. When repairing a misplaced graph, back up both it and the existing destination before removing or rebuilding anything; generated artifacts can contain useful state. Do not treat `.gitignore` as a fix for an incorrect output location.
+Run the build script with the intended skills directory as its argument; relative arguments are resolved from the caller's working directory. When repairing a misplaced graph, back up both it and the existing destination before removing or rebuilding anything; generated artifacts can contain useful state. Do not treat `.gitignore` as a fix for an incorrect output location.
+
+### Verify the scope of an update
+
+1. Confirm the reported output is the sibling `graphify-graph/graphify-out/` and that no `skills/graphify-out/` was created. Read the final build summary: a successful code-only refresh does not establish Markdown ingestion.
+2. Run the query script for the skill name and a distinctive concept from the changed instructions. Inspect the traversal start and returned `src` paths, not the exit status or node count. A generic function matching one token of a hyphenated skill name is not a skill match.
+3. Distinguish discovery from freshness. A node for the intended `SKILL.md` or reference establishes discovery, not that its new rule was indexed. Check for evidence specific to the edit in the graph or query result. If absent, report exactly what was verified and leave Markdown freshness unconfirmed. Use the catalog and `skill_view` to read the current instructions directly; do not infer that the skill is missing.
 
 ### Linux/macOS
 
 ```bash
-bash skills/skill-graphify/scripts/build.sh ../../skills
+# From the agents root
+bash skills/skill-graphify/scripts/build.sh skills
 ```
 
 ### Windows PowerShell
 
 ```powershell
-.\skills\skill-graphify\scripts\build.ps1 -SkillsDir "..\..\skills"
+# From the agents root
+.\skills\skill-graphify\scripts\build.ps1 -SkillsDir ".\skills"
 ```
 
 ### Output Files

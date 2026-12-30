@@ -275,13 +275,7 @@ cd graphify-graph
 ..\skills\skill-graphify\scripts\build.ps1 -SkillsDir "..\skills"
 ```
 
-This ensures:
-- New skills are discoverable via `graphify query` commands
-- Deleted skills are removed from search results
-- Updated skill metadata is reflected in the graph
-- AI agents can find the most relevant skills for tasks
-
-See [Graphify documentation](../skill-graphify/SKILL.md) for querying and managing the skills knowledge graph.
+Follow [Verify the scope of an update](../skill-graphify/SKILL.md#verify-the-scope-of-an-update) before claiming the edited instructions are searchable. Report skill validation separately from graph coverage. If the available tools permit only skill management, verify the edited content with `skill_view` and leave external validation and indexing explicitly unverified.
 
 ### Step 6: Iterate
 
