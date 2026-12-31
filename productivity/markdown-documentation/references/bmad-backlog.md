@@ -56,6 +56,12 @@ done
 4. Mirror the ordered contract references and user-checkable `verify` in the matching index entry. Compare parsed TOML with the baseline allowing only those fields on that entry. Patch the boundary from the last existing reference through the following heading, not an empty insertion: blank lines can split the list without affecting the board. Compare the saved block to the expected Markdown before declaring it synchronized.
 5. At both levels, apply the checks below. For adoption alone, the only expected board changes are the additional companion paths and removal of the adopted run from `unadopted_runs` on the owning epic.
 
+## Trace a newly sliced initiative
+
+- Preserve upstream release IDs separately from the PO local clauses. Join the source row to an actual leaf criterion, then compare both directions by release, not just totals. Check the transitive prerequisites of the first demonstration against its inputs; do not make a full production transfer mandatory when the approved scenario permits synthetic data.
+- Run `tickets.py trace` at both levels. If `claimed_by_stories` is populated but `requirements` and `stories` are empty, check for a literal `(OKR-N)` on the applicable declared requirement line inside the epic's `Requirements`. A frontmatter list and a coverage table alone cannot connect a measure to observable behavior. Verify the criterion actually tests that measure, then compare claimed and derived story sets.
+- When pulling localized stories, use the returned filename and preserve the typed frontmatter. `pull` can generate a parent reference in addition to the explicit section reference. Keep the one with the section and compare leaf and index references in order. Check `next` separately: clean traceability is not approval to start.
+
 ## Verify after the last edit
 
 1. Parse all affected indexes with `tomllib`. Join epic `covers` to initiative requirements, epic-local requirements to each entry's `covers`, and each claimed requirement to actual acceptance evidence. Check shared IDs for distinct responsibilities. Count criteria inside the acceptance section only; IDs in Notes or a parent reference are not tests.
