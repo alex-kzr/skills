@@ -40,6 +40,12 @@ done
 5. After approval, synchronize the authorized story and entry. If readiness was reserved or a mandatory contract remains unresolved, keep `refined: false`. Verify the saved files before independent review so the reviewer assesses the exact version being proposed.
 6. For an authorized Ticket check, give a fresh read-only reviewer the rendered `validate-checks.md` (Ticket), `ticket.md` (Rules the template cannot carry), saved leaf, epic, index, sources, companions and full epic `status` command. Identify actual refinement flags, but request the full Refined Story standard when assessing a candidate. Ask for missing prerequisites, contradictions and incorrect outcomes that could still pass, with file and line evidence. Do not supply the expected verdict. Classify findings as mechanical fixes, suggestions or owner decisions. Repeat affected checks after edits. Report a pending review as pending, not a pass. Recheck `next` at both levels after any authorized readiness change; do not start execution.
 
+## Review a bounded demonstration
+
+- Verify applicable AD fragments in both typed References and context, including the index. Join each measurement to the relevant EARS response, verification and both sides of OKR coverage. A clean trace can miss a duty assigned only to a later consumer.
+- Separate ordinary demo data from controls needing different depths, roles or graph revisions. Distinguish edge direction from traversal direction. Keep human observations pending unless actually performed.
+- Build an offline review copy from verified leaf hashes. Decode percent-escaped non-Latin filenames before checking internal links; check target IDs, both directions of dependency links, clause counts and verification rows. Delivery is not approval.
+
 ## Hand off and reconcile an epic technical contract
 
 1. For an authorized consultation, give the project-installed architect the saved story, epic, applicable UX and spine sections, unresolved questions, and limits on code inspection and writes. Request evidence for current behavior, the proposed contract, the failure it prevents and a future check. Compare the returned advice with the sources; a consultation is neither an artifact nor an approval.
