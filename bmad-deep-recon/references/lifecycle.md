@@ -6,7 +6,7 @@ Lifecycle intents on an existing run folder.
 
 1. Use `uv run "{skill-root}/scripts/recon_kit.py" --project-root "{project-root}"` as the command prefix. Run `staleness --help` against the selected installation. Where it accepts a ledger, use `staleness "{doc_workspace}/claims.md"` with the pack's windows. For JSON input, export the latest verdict per reference with `ref`, `claim`, `class` and known `pub_date`, then run `staleness <claims.json> --windows '<months-by-class JSON>'`. Never substitute an access date for a missing publication date.
 2. Inspect the JSON even on exit 1: positive `stale_count` means findings, not a failed calculation. Treat usage errors or invalid output as an incomplete check, not an empty set. Run this independently of citation and packaging checks so a freshness finding cannot silently skip later checks.
-3. Reconcile returned references against current claims. Flag undated, omitted and unmapped classes as unknown, not fresh. Separate `stale: true` from the earliest future `recheck` among `stale: false` rows; `earliest_recheck` may already be in the past.
+3. Reconcile returned references and publication months against the source evidence. If a previous ledger entry supplied an unsupported month, append a correction, inspect the recalculated output and exclude any inherited placeholder date from deadline decisions. Flag undated, omitted and unmapped classes as unknown, not fresh. Separate `stale: true` from the earliest future `recheck` among `stale: false` rows; `earliest_recheck` may already be in the past.
 
 ## Refresh
 
