@@ -485,6 +485,10 @@ Get-CimInstance Win32_Process |
   Select-Object ProcessId, Name, CreationDate, CommandLine
 ```
 
+### Distinguish linker shadowing from contention
+
+If `link.exe` reports `missing operand` in Git Bash, check `where.exe link.exe`: GNU `link` is not the MSVC linker. When MSVC is unavailable and the project supports Linux, use the project's Docker Rust build stage for `cargo test --locked`. Check the build context first: a Dockerfile copying only `src` skips `tests/*.rs`. Feed a test-only Dockerfile with the extra `COPY tests/*.rs tests/` via `docker build -f -` to exercise those suites without editing the release Dockerfile. Build the candidate from the unmodified Dockerfile separately and verify its image ID and runtime schema.
+
 ### Recovery order
 
 1. Do **not** run `cargo clean` while Cargo/rustc/linker processes are still alive.
