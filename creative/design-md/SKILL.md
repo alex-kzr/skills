@@ -136,7 +136,14 @@ if the value type is valid. Unknown component properties produce a warning.
    a clearly labelled draft may keep `colors: {}` and enumerate open choices.
    Never present an incomplete draft as a validated, implementation-ready system.
 3. **Use token references** (`{colors.primary}`) in components once the
-   referenced tokens exist, instead of re-typing hex values.
+   referenced tokens exist, instead of re-typing hex values. For embeddable
+   diagrams, document the host's styling options separately from semantic
+   invariants. Allow palette and per-type colors, typography, spacing, density,
+   corner radii, canvas, grid and edge styling to vary by theme without
+   redefining status symbols, logical operators or arrow meaning. Separate
+   type fill, status, selection and focus tokens so a type override cannot
+   recolor all four. Record approved customization rights without choosing a
+   storage mechanism or public API.
 4. **Compare and validate before promotion.** When choosing a color, show candidate palettes on the same representative screen and illustration so the user can compare them without layout changes. If calculating contrast before the full token system exists, name the exact foreground/background pairs tested and do not describe the entire palette or interface as validated. Lint the completed DESIGN.md (see below) before claiming structural or contrast validation; disclose remaining gaps and fix broken references or contrast findings before final approval.
 5. **Export only when requested or authorized by the active workflow.** Do not
    introduce Tailwind/DTCG implementation artifacts into a design-only phase.
@@ -146,6 +153,7 @@ if the value type is valid. Unknown component properties produce a warning.
 1. Read the actual color tokens and component rules. List the pairs carrying meaning: text against surface, selection cue against its fill, fill against its surroundings, and focus outline against adjacent colors. A legible numeral does not prove its selection is distinguishable. If the fill is subtle, test a separate symbol before changing an approved palette.
 2. In `execute_code`, normalize sRGB channels to 0–1. For ordinary source-over compositing in encoded sRGB, calculate each backing channel as `a * overlay + (1 - a) * backdrop` **before** linearization. For white text on black backing over white, the channel is `1 - a`. Use the least opaque point under the content, not the gradient endpoint. State the compositing assumption; do not substitute this model for rendered measurements when blending differs.
 3. Linearize each channel with `c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4`. Calculate relative luminance `L = 0.2126*r + 0.7152*g + 0.0722*b` and ratio `(max(L1, L2) + 0.05) / (min(L1, L2) + 0.05)`. Compare unrounded values to the agreed criterion for that role; round only for display. Distinguish text size and weight from non-text state cues. Token lint alone does not cover a changing backdrop.
+4. For editable palettes, distinguish the chosen seed color from the rendered fill, border and text. Read `getComputedStyle` for each text role and its actual backing surface after changing the seed in both themes. Test presets, near-black, near-white, saturated inputs and matching colors across types. Report the weakest measured pair with its theme and input; a sample does not guarantee all custom colors. If arbitrary colors must meet a contrast floor, require a runtime guard or constrain the permitted range.
 
 ## Workflow: lint / diff / export
 
