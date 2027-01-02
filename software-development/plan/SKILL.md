@@ -20,7 +20,8 @@ For this turn, you are planning only.
 - Do not edit project files except the plan markdown file.
 - Do not run mutating terminal commands, commit, push, or perform external actions.
 - You may inspect the repo or other context with read-only commands/tools when needed.
-- Your deliverable is a markdown plan saved inside the active workspace under `.hermes/plans/`.
+- Resolve the plan owner first. For a project-managed ticket, use its designated artifact, language, format and handoff instead of the generic location, template and delegation defaults below. For a standalone plan, default to `.hermes/plans/`. If the user asks for a chat-only proposal, do not write a file.
+- When the user explicitly reserves code until approval, omit implementation and test code even inside the plan. Describe affected boundaries, observable outcomes and planned checks instead. Ask for approval of this scope without committing to a different execution workflow.
 
 ## Output requirements
 
@@ -37,9 +38,9 @@ Include, when relevant:
 
 If the task is code-related, include exact file paths, likely test targets, and verification steps.
 
-## Save location
+## Standalone file location
 
-Save the plan with `write_file` under:
+When saving a standalone plan without a designated path, use `write_file` under:
 - `.hermes/plans/YYYY-MM-DD_HHMMSS-<slug>.md`
 
 Treat that as relative to the active working directory / backend workspace. Hermes file tools are backend-aware, so using this relative path keeps the plan with the workspace on local, docker, ssh, modal, and daytona backends.
@@ -58,7 +59,7 @@ If not, create a sensible timestamped filename yourself under `.hermes/plans/`.
 
 # Writing the Plan Well
 
-The rest of this skill is the craft of authoring a *good* implementation plan — the content that goes inside the markdown file above.
+Use the examples below only for standalone implementation guides when code examples are permitted. For an approval-only proposal, use the output requirements above instead. Describe future actions without performing them.
 
 ## Overview
 
@@ -113,12 +114,12 @@ Every step is one action:
 
 ### Header (Required)
 
-Every plan MUST start with:
+Suggested header for a standalone implementation guide:
 
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For Hermes:** Use subagent-driven-development skill to implement this plan task-by-task.
+> **Execution:** [Approved workflow, or awaiting approval]
 
 **Goal:** [One sentence describing what this builds]
 
@@ -310,15 +311,7 @@ git commit -m "type: description"
 
 ## Execution Handoff
 
-After saving the plan, offer the execution approach:
-
-**"Plan complete and saved. Ready to execute using subagent-driven-development — I'll dispatch a fresh subagent per task with two-stage review (spec compliance then code quality). Shall I proceed?"**
-
-When executing, use the `subagent-driven-development` skill:
-- Fresh `delegate_task` per task with full context
-- Spec compliance review after each task
-- Code quality review after spec passes
-- Proceed only when both reviews approve
+Ask for the pending decision and stop. If implementation is later authorized, follow the project's selected execution and review process. Consult [delegation patterns](../delegation-patterns/SKILL.md) only when delegation fits that process.
 
 ## Remember
 

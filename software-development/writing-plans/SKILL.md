@@ -19,26 +19,15 @@ Write comprehensive implementation plans assuming the implementer has zero conte
 
 **Core principle:** A good plan makes implementation obvious. If someone has to guess, the plan is incomplete.
 
-## Language Requirement
+## Choose the planning workflow
 
-**All documents created as part of implementation plans must be written in English.**
+Use the project's documentation language and preserve machine-readable identifiers. Default to English only when no language is specified.
 
-This ensures:
-- Consistent, searchable documentation across the project
-- Accessibility for all team members regardless of language background
-- Maintainability over time as team composition changes
-
-Apply this rule to:
-- Plan files (`docs/plans/YYYY-MM-DD-*.md`)
-- Kanban board (`docs/kanban.md`)
-- Task files (`docs/plans/tasks/*.md`)
-- Code comments in implementation
-- Commit messages
-- Task descriptions, requirements, and validation steps
+If a ticket workflow already owns planning, use its artifact and acceptance process. For a proposal awaiting approval, follow [Plan Mode](../plan/SKILL.md). In either case, apply the task-sizing and dependency guidance here without creating a parallel Kanban board, task files or commits. The templates, commit and execution handoff below apply only to the standalone board workflow within the authorized scope.
 
 ## File Structure
 
-Every plan produces three artifacts:
+The standalone board workflow produces three artifact types:
 
 ```
 docs/plans/YYYY-MM-DD-feature-name.md   — feature description, phases, and task list
