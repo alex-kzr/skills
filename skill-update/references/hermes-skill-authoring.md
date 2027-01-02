@@ -49,7 +49,7 @@ In body text, link to other skills by name.
 ## Editing Existing In-Repo Skills
 
 1. Load the exact target with `skill_view` in the current review, including `file_path` for an existing reference. When names collide, use the same qualified category/name on both read and write to avoid patching a project override.
-2. Use `skill_manage` with `action='patch'` and a unique old and new string. Reserve a full-content patch for a necessary rewrite.
+2. Patch a unique excerpt from the loaded target. If `skill_manage` reports `old_string is required` despite a supplied `old_text`, retry the same exact excerpt with `old_string` and `new_string` on every patch in the batch. This is a field-name mismatch, not a missing passage; do not loosen the match or overwrite the file. Reserve a full-content patch for a necessary rewrite.
 3. Check the batch result before reporting changes: one failed operation rolls back the whole batch. Validate against the intended loader.
 
 ## Common Pitfalls
