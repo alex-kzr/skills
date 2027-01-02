@@ -8,6 +8,12 @@ Use this check when an action produces shared content, human work and notificati
 4. **Count by unit.** Write down the units for accepted items, review tasks, task groups, source actions, recipient notifications, outbound messages and delivery attempts. Test two matching subscriptions for one recipient and different grouping choices for two recipients. Distinguish grouping a batch from sending scheduled digests; leave cadence, quiet hours and exceptions open until chosen.
 5. **Trace the failure path.** Separate who reports the action, who determines recipients and prepares content, and who attempts delivery. Stop delivery after the underlying change succeeds, then resume. Specify what remains visible, what is retried and which records must not multiply. Test an ambiguous send result separately: one logical notification is not proof of exactly one external delivery.
 
+## Reuse and revision scope
+
+1. Separate reuse of an original, a specific revision and an excerpt from sharing the entities described, interpretations or local decisions. Ask which layer is shared first; reusing evidence does not establish identity, propagate edits to conclusions or grant access to another project.
+2. Write a paired acceptance example: two projects in one authorized workspace cite the same excerpt but draw different conclusions. Name what the second project can find without re-entry and what stays independent. Repeat from another workspace with a user who can access both; distinguish the active workspace boundary from the user's combined permissions.
+3. When revision impact is required, mark a direct dependency, an indirect dependency and an unrelated record in an affected project before adding a revision. Compare the reported set to the expected set under full and restricted access, including counts and labels. Check old links against the originally cited excerpt after renumbering. Distinguish a prompt to reconsider from an automatic rewrite.
+
 ## Composite writes and transaction ownership
 
 1. Trace one multi-owner write from preview through confirmation. List the modules that decide validity, the scenario that orders their calls and the infrastructure that performs persistence. Keep human confirmation outside the write transaction; recheck the affected set inside it as described under [Concurrent edits](#concurrent-edits).

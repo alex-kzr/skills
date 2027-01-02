@@ -64,6 +64,9 @@ done
 
 ## Trace a newly sliced initiative
 
+- When the rendered PO workflow gates child creation on approval, validate the proposed `[[epic]]` index first. A null child folder in `status` and empty child rollups in `trace` are expected at that gate; verify table titles, `covers`, `okrs` and the actual handoffs independently. A clean index is not proof of written tickets or release acceptance.
+- For reciprocal handoffs, distinguish the prerequisite for a first demonstration from the later integrated acceptance check. Identify the earliest consumer that provides the shared minimum, retain the epic responsible for the full rule, name each handoff on both sides, and specify when to repeat the check with downstream data. Do not encode the repeat check as a circular whole-epic dependency.
+
 - Preserve upstream release IDs separately from the PO local clauses. Join the source row to an actual leaf criterion, then compare both directions by release, not just totals. Check the transitive prerequisites of the first demonstration against its inputs; do not make a full production transfer mandatory when the approved scenario permits synthetic data.
 - Run `tickets.py trace` at both levels. If `claimed_by_stories` is populated but `requirements` and `stories` are empty, check for a literal `(OKR-N)` on the applicable declared requirement line inside the epic's `Requirements`. A frontmatter list and a coverage table alone cannot connect a measure to observable behavior. Verify the criterion actually tests that measure, then compare claimed and derived story sets.
 - When pulling localized stories, use the returned filename and preserve the typed frontmatter. `pull` can generate a parent reference in addition to the explicit section reference. Keep the one with the section and compare leaf and index references in order. Check `next` separately: clean traceability is not approval to start.
