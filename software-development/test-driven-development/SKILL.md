@@ -61,6 +61,8 @@ For interactive Docker launchers that must coexist with an owner's active stack,
 
 For bounded-storage end-to-end tests, account for overlapping staged input, copied input and encoder output: leaving less than two input copies free can exercise download ENOSPC instead of transcoding ENOSPC. Observe stage-specific file sizes and filesystem free space, assert failure does not publish partial output, then clear the fill and verify a new request and cleanup.
 
+For HTTP error contracts, run a failing case through the actual client-facing gateway as well as the application. Assert the status, media type, safe structured body and request identifier, not just the status. A proxy's HTML error can have the expected status while violating the API contract. For a size limit, send a synthetic request just over the limit, identify which layer rejected it, then rerun the same request after the fix. Keep a bounded rejection path without buffering secrets to disk.
+
 For browser session changes, test delayed login/logout responses across real tabs with actual cookies, not only mocked React state: a stale `Set-Cookie` can overwrite a newer session after the UI has ignored the response. Verify server-side revocation, Origin/CSRF handling, bounded failure behavior and old-token rejection, and distinguish a retained but revoked cookie from a live session.
 
 When verifying cross-tab sign-out, delay both the HTTP response and the tab notification independently. Suppress notifications during suspension, then deliver an obsolete storage event after a replacement session was confirmed. Check server session identity separately from visible UI and media state.
@@ -339,7 +341,7 @@ delegate_task(
     3. Write minimal code to pass
     4. Run test to verify it passes
     5. Refactor if needed
-    6. Commit
+    6. Return failing and passing evidence plus changed paths. Commit only when the governing workflow authorizes this worker to do so.
 
     Project test command: pytest tests/ -q
     Project structure: [describe relevant files]
