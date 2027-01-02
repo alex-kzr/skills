@@ -1,0 +1,3 @@
+# Verify compact graph rows
+
+Measure wrapping on text, not on the padded row. Walk visible text nodes within each intended line using `TreeWalker` and `NodeFilter.SHOW_TEXT`. Gather nonempty `Range.getClientRects()` separately per text node and compare their vertical centers, allowing for small font metric differences. A range over an entire flex header includes its tall child boxes and can falsely report wrapping on every card. Check clipping separately against the element's available width. Exercise both graph directions and every relevant language after fonts and layout settle. Do not treat canvas scrolling as document overflow.

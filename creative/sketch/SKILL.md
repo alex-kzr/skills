@@ -72,12 +72,20 @@ sketches/
     └── README.md
 ```
 
+### Graph and model workspaces
+
+- Compare workspace arrangements on the same working example before styling them.
+- Preserve the agreed routing rather than imposing curves. Keep view state out of semantic data.
+- Put a property where its owner is edited. Apply the [per-field checks](references/graph-field-appearance.md).
+- Adapt embedded surfaces to their container, not just the browser window. A narrow desktop host is not a phone and resizing is not an access-control decision. Test the actual viewing and editing roles separately. Use the [graph interaction and geometry checks](references/interaction-states.md#dependency-maps) before presenting the sketch.
+
 ### 3. Make them real HTML
 
 Make the delivered comparison **one offline HTML file** when the options share a screen; export separate files only for independent design directions.
 
 - Inline styles, scripts and required media. If typography drives the decision, embed the permitted font subsets and licenses rather than relying on locally installed faces. Verify the exported file without runtime network or sibling-file dependencies using the [offline asset and layout checks](references/responsive-comparisons.md#offline-assets-and-hybrid-layouts).
 - Use the user's actual authorized material when available; use clearly marked illustrative content only for gaps.
+- Patch long inline HTML/CSS/JS by unique fragment, not by round-tripping the full `read_file` output: individual lines may contain a synthetic `... [truncated]` even when the file looks complete. Check the final source for truncation markers and run real pointer clicks on adjacent nodes after edits; a browser can still load a broken layout with overlapping controls.
 - Save visual changes to the source and reload before capturing. A screenshot of a browser-only edit cannot be reproduced from the attachment. For entry and recovery, playback or dependency maps, apply the [interaction-state checks](references/interaction-states.md). Check product-specific behavior against the active project's UX guidance.
 - **Interactive**: links clickable, hovers real, at least one state transition (open/close, filter, toggle). A frozen static image is a worse spike than a sloppy animated one. Bind controls explicitly with `document.getElementById` or selectors instead of relying on element IDs as globals: an ID such as `open` can resolve to a browser function and silently break the prototype.
 - Label invented content, simulated actions and missing API or persistence clearly. Keep unsettled limits and policy visibly open; even decorative examples can imply an unapproved requirement.
@@ -197,7 +205,7 @@ Propose 2-4 named candidates. Let the user pick.
 - Store mockups in the project-prescribed artifact location; otherwise use `sketches/` (or `.planning/sketches/` for GSD conventions) in the repo root
 - Use `NNN-stance-name/index.html` + `README.md` per independent direction; keep a controlled comparison of one affordance together with its board and notes.
 - Tell the user how to open them: `open sketches/001-calm-editorial/index.html` on macOS, `xdg-open` on Linux, `start` on Windows
-- Keep exploratory variants disposable. When a design is accepted for a documentation-stage workflow, promote the agreed mockup into that workflow's durable design artifacts; never treat acceptance of a sketch as authorization to implement application code.
+- Promote only the accepted interaction, not every behavior the demonstration happens to include. In a documentation-stage review, record that scope, check the destination is unused, move the whole accepted bundle into the durable mockup directory and update inbound links in the index and companions. Verify relative links and anchors, then reopen the HTML from its new path and exercise the accepted transition. Leave unrelated decisions open and implementation gated. If the owner asks to continue, take the next unresolved decision from the live draft rather than reopening the accepted design.
 
 Write the standalone HTML and README, then open it in the available browser and inspect screenshots at desktop and mobile widths. Report what was exercised, limitations, and how to open the artifact; attach a screenshot or file when the delivery channel supports it. Compare variants only when more than one was requested or produced.
 
