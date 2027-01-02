@@ -4,7 +4,9 @@ Load this reference when updating an existing document, validating one read-only
 
 ## Context Extraction
 
-Set `{run}` to the document's folder. Read `{doc}` in full, every file listed in template `companions:` or matching companion files beside it, any non-hidden detail addenda in `{run}`, and frontmatter `sources`, leaving hidden files untouched.
+Set `{run}` to the document's folder. Read `{doc}` in full, every file listed in template `companions:` or matching companion files beside it, any non-hidden detail addenda in `{run}`, and frontmatter `sources`. Leave hidden material alone unless the user is revising a referenced working sketch: follow its exact link from the current UX index, check the companion links and the sketch's status, and use that artifact as the baseline. Do not infer the approved design from the highest iteration number or newest timestamp; a more recent alternative may still be under review.
+
+Resolve relative workflow references from the skill root that actually owns them. When the project and shared installations differ, check the active template and its resolved guidance before batching reads. Keep optional creative aids separate from required inputs so a missing optional reference cannot discard the loaded contracts. Do not substitute a different installation's workflow or change project configuration to make the references match.
 
 ## Update
 
@@ -26,12 +28,37 @@ Facilitate changes proportionally to the delta so edits never drift from intent;
 2. Match each accepted behavior to an observable acceptance check. If it narrows a general rule, qualify that rule where it is stated and test both sides of the exception. For example, a visible model for imitation must not reveal the answer in an unaided dialogue. Do not turn demo answers, colors or illustrations into acceptance criteria.
 3. Before editing, require exactly one match for each replacement and construct the expected document text. Run `git status --short -uall -- <paths>` and `git diff --check -- <paths>`. Compare the complete resulting text with the expected text, including untracked documents — a clean Git diff does not cover them. Verify approval metadata, remaining open questions, unchanged companions and relative links. Count requirements and scenarios in the transferred sections, not across the whole document.
 
+## Carry brief decisions into an initiative PRD
+
+1. Match each accepted option to the exact question in the approved brief. Leave the brief intact. In the PRD, retain the source question ID alongside the decision, its release scope and the journey that demonstrates it. Move only fully answered items out of the pending list; do not renumber the rest.
+2. Keep the agreed walkthrough unchanged. If the new decision needs different inputs, add a separate acceptance case rather than changing the baseline. For a reversible choice, compare before, after and undo against an unchanged control. For an impact list, specify the expected members, an unrelated item in the same group and an inaccessible item. Check visibility separately from authority to change the underlying records.
+3. When the owner brings only part of a deferred capability forward, cite the displaced source section and state exactly which mode moves and which stays deferred. For assisted ingestion, distinguish generating a suggestion, saving a record, reviewing it, displaying it and using it downstream. Visibility is not acceptance. For review before saving, check pending, accept, edit then accept and reject against the original source fragment. Do not apply display rules for automatically saved records to pending suggestions. If independent manual use is required, keep a separate check with assistance unavailable. Do not infer supported formats, external processing permission or a provider from approval of the mode.
+4. Trace each decision through scope, affected invariants, shared terms, journeys, success measures and capability owners. Search for the displaced alternatives and stale deferrals, not just the question ID. Keep provisional epic ownership distinct from accepted behavior.
+5. Reparse the saved decision and pending sections separately. Check that each formerly pending ID occurs exactly once as a definition across both sections. Compare the pending set with `(previous − resolved) ∪ newly opened`; a scope change can settle timing while introducing an input or acceptance question. Match the actual definition format before diagnosing a missing ID: a table-only parser skips bold list entries. Restore `<!-- open -->` only on previously settled sections with a new unresolved decision. Verify unrelated markers and draft status are unchanged.
+
 ## Verify an initiative map
 
 1. Snapshot the agreed scope, source acceptance groups and current map. For each split or merge, map the old responsibilities to their new owners by observable outcome. Preserve the original source labels in a short crosswalk. Do not globally renumber: an identifier can survive but now denote different work.
 2. Update the epic headings, ownership summaries, capability and outcome tables, journeys, diagram labels, dependencies and first-epic rationale together. Distinguish work required to deliver a slice from integration needed only to test it end to end; otherwise reciprocal verification references can create a false dependency cycle.
-3. Reparse the saved Markdown, not the edit payload. Use `Counter` on declaration IDs before constructing dictionaries or sets; duplicate rows can disappear in either. Extract exact ID tokens from ownership fields, not incidental mentions in prerequisites. Reject undeclared references and empty owners. Compare the two sets of `(capability, epic)` pairs from the matrix and the epic summaries, then the `(epic, outcome)` pairs from the summaries and outcome table. Report both set differences, not just totals. If outcomes are specific to individual owners, verify the explicit triples rather than assigning every row outcome to every co-owner.
-4. Trace one affected journey through the diagram, epic summaries and source criteria. Check that every original obligation still has an owner, even if all references resolve. Recheck that the split preserved the agreed MVP boundary and did not promote the map into created tickets or a delivery schedule.
+3. Reparse the saved Markdown, not the edit payload. Use `Counter` on declaration IDs before constructing dictionaries or sets; duplicate rows can disappear in either. Extract exact ID tokens from ownership fields, not incidental mentions in prerequisites. Reject undeclared references and empty owners. Compare the two sets of `(capability, epic)` pairs from the matrix and the epic summaries, then the `(epic, outcome)` pairs from the summaries and outcome table. Report both set differences, not just totals. Also extract `(capability, outcome)` pairs from the matrix. Do not compare a capability's outcomes to the union of all its owners' outcomes — an epic can contribute to another outcome through a different capability.
+4. Check three-way coverage. Use explicit `(capability, epic, outcome)` assignments when provided. For pair-only documents, build candidate triples from the three verified relations, then project them back:
+
+   ```python
+   # ce, eo, co are the declared pair sets; explicit is None for pair-only maps.
+   supported = {(c, e, o) for c, e in ce for owner, o in eo
+                if owner == e and (c, o) in co}
+   triples = supported if explicit is None else explicit
+   for label, declared, projected in (
+       ('capability/epic', ce, {(c, e) for c, e, o in triples}),
+       ('epic/outcome', eo, {(e, o) for c, e, o in triples}),
+       ('capability/outcome', co, {(c, o) for c, e, o in triples}),
+   ):
+       if declared != projected:
+           print(label, 'unsupported:', declared - projected, 'extra:', projected - declared)
+   ```
+
+   Resolve every difference against the agreed responsibilities. A matching projection shows each link has a possible explanation, not that the owner endorsed every candidate triple. Never widen a goal to make a check pass.
+5. Trace one affected journey through the diagram, epic summaries and source criteria. Check that every original obligation still has an owner, even if all references resolve. Recheck that the split preserved the agreed MVP boundary and did not promote the map into created tickets or a delivery schedule.
 
 ## Check a comparative pilot
 
